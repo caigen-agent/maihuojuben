@@ -106,10 +106,10 @@
 
   function fanHTML(s) {
     const lines = [
-      ["替换表", "产品 · 顾客 · 痛点 · 场景"],
-      ["人物与声音", "一张形象照，一段声音样本"],
-      ["分镜", "从第一秒开始，逐镜给到"],
-      ["验收与合规", "数字看真假，画面看越界"],
+      ["开场设定", "适用产品 · 主角 · 受众"],
+      ["公式拆解", "每一镜为什么这么拍"],
+      ["分镜表", "时间 · 画面 · 动作台词 · 声音 · 字幕"],
+      ["制作与合规", "还原要求与平台红线"],
     ];
     return `
       <div class="fan" aria-hidden="true">
@@ -213,7 +213,7 @@
             <div class="step">
               <div class="step-no">二</div>
               <h3 class="step-title">把【】换成你的货</h3>
-              <p class="step-text">照着替换表，把产品、顾客、痛点、场景换成真实信息。价格和效果只填真实数字。</p>
+              <p class="step-text">照着正文，把【】里的产品、顾客、痛点和场景换成真实信息。价格和效果只填真实数字。</p>
             </div>
             <div class="step">
               <div class="step-no">三</div>
@@ -369,29 +369,51 @@
 
   /* ---------- 详情 ---------- */
   function renderBody(body) {
-    return body
+    const lines = body
       .split("\n")
       .map((raw) => raw.replace(/\s+$/, ""))
-      .filter((line) => line.trim())
-      .map((line) => {
-        const trimmed = line.trim();
-        const withFills = (text) =>
-          esc(text).replace(/【([^】]{1,80})】/g, '<span class="fill">【$1】</span>');
-        const sec = trimmed.match(/^【([^】]+)】\s*(.*)$/);
-        if (sec) {
-          const hint = sec[2] ? `<p class="hint">${withFills(sec[2])}</p>` : "";
-          return `<h3>${esc(sec[1])}</h3>${hint}`;
+      .filter((line) => line.trim());
+    const withFills = (text) =>
+      esc(text).replace(/【([^】]{1,80})】/g, '<span class="fill">【$1】</span>');
+    const out = [];
+    let i = 0;
+    while (i < lines.length) {
+      const trimmed = lines[i].trim();
+      if (trimmed.startsWith("|")) {
+        const rows = [];
+        while (i < lines.length && lines[i].trim().startsWith("|")) {
+          rows.push(lines[i].trim());
+          i++;
         }
+        const cells = rows.map((row) => row.split("|").slice(1, -1).map((c) => c.trim()));
+        const head = cells[0] || [];
+        const bodyRows = cells.slice(1).filter((row) => !row.every((c) => /^-+$/.test(c)));
+        out.push(
+          `<p class="table-tip">左右滑动表格看完整</p><div class="table-wrap"><table><thead><tr>${head
+            .map((c) => `<th>${withFills(c)}</th>`)
+            .join("")}</tr></thead><tbody>${bodyRows
+            .map((row) => `<tr>${row.map((c) => `<td>${withFills(c)}</td>`).join("")}</tr>`)
+            .join("")}</tbody></table></div>`
+        );
+        continue;
+      }
+      const sec = trimmed.match(/^【([^】]+)】\s*(.*)$/);
+      if (sec) {
+        const hint = sec[2] ? `<p class="hint">${withFills(sec[2])}</p>` : "";
+        out.push(`<h3>${esc(sec[1])}</h3>${hint}`);
+      } else if (trimmed.startsWith("- ")) {
+        out.push(`<p class="kv">${withFills(trimmed.slice(2))}</p>`);
+      } else {
         const beat = trimmed.match(/^(\d+\s*[–-]\s*\d+\s*秒)\s*(.*)$/);
         if (beat) {
-          return `<p class="beat"><span class="time">${esc(beat[1])}</span>${withFills(beat[2])}</p>`;
+          out.push(`<p class="beat"><span class="time">${esc(beat[1])}</span>${withFills(beat[2])}</p>`);
+        } else {
+          out.push(`<p>${withFills(trimmed)}</p>`);
         }
-        if (trimmed.startsWith("- ")) {
-          return `<p class="kv">${withFills(trimmed.slice(2))}</p>`;
-        }
-        return `<p>${withFills(trimmed)}</p>`;
-      })
-      .join("");
+      }
+      i++;
+    }
+    return out.join("");
   }
 
   async function renderDetail(id) {
@@ -449,7 +471,7 @@
             <div class="aside-card">
               <h4>开拍前三件事</h4>
               <ol class="howto">
-                <li>把替换表里的【】全部改成你的真实信息。</li>
+                <li>把正文里【】的内容全部改成你的真实信息。</li>
                 <li>确认封面第一行字，就是顾客最疼的那句话。</li>
                 <li>成片记得加 AI 生成内容标识。</li>
               </ol>
@@ -634,7 +656,10 @@
   async function writeClipboard(text) {
     if (navigator.clipboard && window.isSecureContext) {
       try {
-        await navigator.clipboard.writeText(text);
+        await Promise.race([
+          navigator.clipboard.writeText(text),
+          new Promise((_, reject) => setTimeout(() => reject(new Error("clipboard timeout")), 1500))
+        ]);
         return;
       } catch {}
     }
@@ -778,8 +803,11 @@
       else route();
     } else if (action === "copy") {
       actionEl.disabled = true;
-      await copyScript(actionEl.dataset.id);
-      actionEl.disabled = false;
+      try {
+        await copyScript(actionEl.dataset.id);
+      } finally {
+        actionEl.disabled = false;
+      }
     } else if (action === "load-more") {
       state.shown += 24;
       updateGrid();
