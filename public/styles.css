@@ -419,7 +419,20 @@ img, svg { display: block; max-width: 100%; }
 }
 .sc-top { position: relative; z-index: 1; display: flex; justify-content: space-between; gap: 10px; font-size: 11px; }
 .sc-no { color: var(--burnt); font-weight: 700; letter-spacing: .05em; }
-.sc-ind { color: #86766a; }
+.sc-ind { display: inline-flex; align-items: center; gap: 7px; color: #86766a; }
+.sc-pic {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, .74);
+  border: 1px solid rgba(209, 68, 0, .16);
+  color: var(--burnt);
+  line-height: 0;
+  flex: none;
+}
+.sc-pic svg { width: 18px; height: 18px; }
 .sc-title {
   position: relative;
   z-index: 1;

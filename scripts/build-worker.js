@@ -10,7 +10,7 @@ const out = path.join(root, "cloudflare", "public");
 fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(out, { recursive: true });
 
-for (const file of ["styles.css", "app.js", "data.js"]) {
+for (const file of ["styles.css", "app.js", "pictos.js", "data.js"]) {
   fs.copyFileSync(path.join(docs, file), path.join(out, file));
 }
 fs.cpSync(path.join(docs, "fonts"), path.join(out, "fonts"), { recursive: true });

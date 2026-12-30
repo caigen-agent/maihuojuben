@@ -51,6 +51,7 @@ for (const ind of industries) {
 fs.rmSync(path.join(out, "bodies.js"), { force: true });
 
 fs.copyFileSync(path.join(root, "public/styles.css"), path.join(out, "styles.css"));
+fs.copyFileSync(path.join(root, "public/pictos.js"), path.join(out, "pictos.js"));
 fs.copyFileSync(path.join(root, "public/app.js"), path.join(out, "app.js"));
 fs.rmSync(path.join(out, "fonts"), { recursive: true, force: true });
 fs.cpSync(path.join(root, "public", "fonts"), path.join(out, "fonts"), { recursive: true });
@@ -60,6 +61,7 @@ fs.writeFileSync(path.join(out, ".nojekyll"), "");
 const html = fs
   .readFileSync(path.join(root, "public/index.html"), "utf8")
   .replace('href="/styles.css"', 'href="styles.css"')
+  .replace('src="/pictos.js"', 'src="pictos.js"')
   .replace(
     '<script src="/app.js"></script>',
     '<script src="data.js"></script>\n<script src="api-shim.js"></script>\n<script src="app.js"></script>'

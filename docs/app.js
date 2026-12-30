@@ -89,6 +89,131 @@
     }
   }
 
+  /* ---------- 卡片主题图 ---------- */
+  const PIC_BY_IND = {
+    beauty: "sparkles",
+    womenswear: "shirt",
+    menswear: "shirt",
+    baby: "baby",
+    snacks: "croissant",
+    fresh: "apple",
+    drinks: "cup-soda",
+    home: "house",
+    digital: "smartphone",
+    renovation: "hammer",
+    auto: "car",
+    pets: "paw-print",
+    fitness: "dumbbell",
+    education: "graduation-cap",
+    restaurant: "utensils",
+    salon: "scissors",
+    wellness: "pill",
+    jewelry: "gem",
+    farm: "wheat",
+    office: "pen-line",
+    realestate: "house",
+    carsale: "car",
+    hotel: "bed-double",
+    travel: "ticket",
+    wedding: "heart",
+    franchise: "store",
+    factory: "cog",
+    enterprise: "briefcase",
+    legal: "scale",
+    finance: "shield",
+    hr: "user-round",
+    training: "presentation",
+    clinic: "stethoscope",
+    furniture: "armchair",
+    knowledge: "book-open"
+  };
+  const PIC_RULES = {
+    beauty: [[/香水/, "spray-can"], [/洗发|护发|发膜|育发|头皮|精油/, "droplets"]],
+    womenswear: [[/包|行李箱/, "shopping-bag"], [/鞋/, "footprints"]],
+    menswear: [[/包|钱包|行李箱|双肩/, "shopping-bag"], [/鞋|拖鞋/, "footprints"]],
+    baby: [[/书|绘本/, "book-open"]],
+    snacks: [[/咖啡/, "coffee"], [/茶/, "cup-soda"]],
+    fresh: [
+      [/牛油果/, "apple"],
+      [/蛋/, "egg"],
+      [/奶/, "milk"],
+      [/鱼|虾|蟹|贝|海鲜/, "fish"],
+      [/牛|猪|鸡|肉|排骨/, "beef"],
+      [/米/, "wheat"]
+    ],
+    drinks: [
+      [/咖啡/, "coffee"],
+      [/酒|啤|黄酒|米酒|梅酒|威士忌/, "wine"],
+      [/奶/, "milk"],
+      [/茶|普洱|龙井|白茶|乌龙|碧螺春|铁观音|大红袍/, "cup-soda"]
+    ],
+    home: [
+      [/锅/, "cooking-pot"],
+      [/刀|铲/, "utensils"],
+      [/床|被|枕|四件套|凉席/, "bed-double"],
+      [/灯/, "lamp"],
+      [/桌椅|沙发|凳|衣柜|书架/, "sofa"],
+      [/拖把|扫把|簸箕|抹布|洗碗布/, "brush"],
+      [/马桶/, "droplets"],
+      [/酱油|调味|酱|醋/, "droplets"],
+      [/收纳|置物架|箱|袋|篮|桶/, "package"],
+      [/洗|洁厕|沐浴|香皂|柔顺|凝珠|消毒/, "droplets"]
+    ],
+    digital: [
+      [/手机|稳定器|充电|数据线|钢化膜|屏幕/, "smartphone"],
+      [/耳机|音箱/, "headphones"],
+      [/电脑|平板|显示器|硬盘|U盘|U 盘|鼠标|键盘|打印机|路由器|扩展坞|摄像头|门铃|插座/, "laptop"],
+      [/电视|投影/, "tv"],
+      [/洗衣机|洗碗机|烘干/, "washing-machine"],
+      [/冰箱/, "refrigerator"],
+      [/扫地|扫拖|洗地|吸尘/, "bot"],
+      [/净水|饮水/, "droplets"],
+      [/空调|扇|取暖|净化|加湿|除湿/, "fan"],
+      [/微波|烤箱|炸锅|电饭煲|电磁炉|破壁|水壶/, "microwave"],
+      [/椅|按摩/, "armchair"],
+      [/毯/, "bed-double"],
+      [/牙刷|剃须|冲牙|吹风|卷发/, "sparkles"]
+    ],
+    renovation: [
+      [/灯/, "lamp"],
+      [/漆|涂料|腻子|胶|美缝|修补膏|刷/, "paint-roller"],
+      [/电|开关|插座/, "zap"],
+      [/水|龙头|花洒|地漏|马桶|盆|卫浴/, "droplets"]
+    ],
+    auto: [[/充电|电源/, "zap"]],
+    pets: [[/鱼缸|鱼食/, "fish"]],
+    fitness: [[/鞋|袜/, "footprints"], [/衣|服|T恤/, "shirt"]],
+    education: [[/绘本|资料|教辅/, "book-open"]],
+    restaurant: [[/蛋糕|甜品|烘焙|糕|面包|饼/, "croissant"], [/咖啡|奶茶/, "coffee"]],
+    jewelry: [[/眼镜|墨镜/, "glasses"]],
+    farm: [
+      [/油|辣椒面|花椒|八角|酱|醋/, "droplets"],
+      [/米|面|糁|绿豆|黄豆|薏米|燕麦|杂粮|粉条|荞麦|小米/, "wheat"],
+      [/苹果|橙|南瓜|蜜薯|土豆|芋头|葡萄干|红枣/, "apple"],
+      [/蛋/, "egg"]
+    ],
+    office: [[/灯/, "lamp"], [/键盘|鼠标|打印|扩展坞|显示器/, "laptop"], [/杯|保温/, "cup-soda"]],
+    furniture: [[/床/, "bed-double"], [/沙发/, "sofa"]],
+    wellness: [[/奶/, "milk"]],
+    clinic: [[/牙|口腔|洁牙/, "smile"]],
+    salon: [[/美甲|甲片/, "sparkles"]]
+  };
+
+  function picKeyFor(s) {
+    const rules = PIC_RULES[s.industryKey];
+    if (rules) {
+      const name = s.product || "";
+      for (const [re, key] of rules) if (re.test(name)) return key;
+    }
+    return PIC_BY_IND[s.industryKey] || "clapperboard";
+  }
+
+  function picHTML(s) {
+    const inner = (window.MHJ_PIC || {})[picKeyFor(s)];
+    if (!inner) return "";
+    return `<i class="sc-pic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${inner}</svg></i>`;
+  }
+
   /* ---------- 卡片 ---------- */
   function cardHTML(s) {
     const no = s.id.split("-").pop();
@@ -97,7 +222,7 @@
         <div class="sc-poster">
           <div class="sc-top">
             <span class="sc-no">NO. ${esc(no)}</span>
-            <span class="sc-ind">${esc(s.industry)}</span>
+            <span class="sc-ind">${picHTML(s)}<span>${esc(s.industry)}</span></span>
           </div>
           <h3 class="sc-title">${esc(s.title)}</h3>
           <span class="sc-mark" aria-hidden="true">${esc(s.formulaNo)}</span>
