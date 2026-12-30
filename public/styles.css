@@ -542,7 +542,6 @@ button, input, textarea { font: inherit; color: inherit; }
   border-bottom: 1px dashed rgba(179, 55, 42, 0.45);
   padding: 0 2px;
 }
-.sheet-body .table-tip { display: none; }
 .sheet-body .table-wrap {
   margin: 14px 0 20px;
   overflow-x: auto;
@@ -793,6 +792,47 @@ button, input, textarea { font: inherit; color: inherit; }
   .aside { position: static; order: 2; }
   .sheet { padding: 44px 40px 48px 68px; }
 }
+@media (max-width: 880px) {
+  .sheet-body .table-wrap { margin: 14px 0 20px; border: 0; background: transparent; overflow: visible; }
+  .sheet-body table { display: block; min-width: 0; font-size: 13px; line-height: 1.75; }
+  .sheet-body thead { display: none; }
+  .sheet-body tbody { display: block; }
+  .sheet-body tbody tr {
+    display: block;
+    margin: 0 0 14px;
+    border: 1px solid var(--line);
+    background: var(--paper-2);
+  }
+  .sheet-body tbody tr:nth-child(even) { background: var(--paper-2); }
+  .sheet-body tbody tr:last-child { margin-bottom: 0; }
+  .sheet-body td {
+    display: grid;
+    grid-template-columns: 66px minmax(0, 1fr);
+    gap: 10px;
+    padding: 9px 12px;
+    border-bottom: 1px dashed var(--line-soft);
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .sheet-body td::before {
+    content: attr(data-label);
+    font-family: var(--serif);
+    font-size: 10.5px;
+    letter-spacing: 1px;
+    color: var(--muted);
+    padding-top: 2px;
+  }
+  .sheet-body td:first-child {
+    padding-top: 8px;
+    padding-bottom: 8px;
+    background: #efe6d2;
+    border-bottom: 1px solid var(--ink);
+    font-weight: 600;
+  }
+  .sheet-body td:first-child::before { color: rgba(179, 55, 42, 0.7); }
+  .sheet-body td:empty { display: none; }
+  .sheet-body tbody tr td:last-child { border-bottom: 0; }
+}
 @media (max-width: 760px) {
   .head-inner { gap: 12px; padding: 0 14px; height: 60px; }
   .brand-sub { display: none; }
@@ -831,7 +871,6 @@ button, input, textarea { font: inherit; color: inherit; }
   .chip { padding: 5px 11px; font-size: 12.5px; }
   .detail { padding: 28px 16px 100px; }
   .sheet { padding: 34px 22px 36px 40px; }
-  .sheet-body .table-tip { display: block; font-size: 12px; color: var(--muted); margin: 0 0 6px; }
   .sheet::before { left: 25px; }
   .sheet::after { left: 6px; }
   .sheet-title { font-size: 25px; }

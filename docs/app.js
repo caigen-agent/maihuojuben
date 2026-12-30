@@ -388,11 +388,25 @@
         const cells = rows.map((row) => row.split("|").slice(1, -1).map((c) => c.trim()));
         const head = cells[0] || [];
         const bodyRows = cells.slice(1).filter((row) => !row.every((c) => /^-+$/.test(c)));
+        const shortLabel = {
+          "景别与画面": "画面",
+          "角色动作与台词": "动作与台词",
+          "音效与 BGM": "音效",
+          "花字与字幕重点": "花字与字幕"
+        };
         out.push(
-          `<p class="table-tip">左右滑动表格看完整</p><div class="table-wrap"><table><thead><tr>${head
+          `<div class="table-wrap"><table><thead><tr>${head
             .map((c) => `<th>${withFills(c)}</th>`)
             .join("")}</tr></thead><tbody>${bodyRows
-            .map((row) => `<tr>${row.map((c) => `<td>${withFills(c)}</td>`).join("")}</tr>`)
+            .map(
+              (row) =>
+                `<tr>${row
+                  .map((c, idx) => {
+                    const label = shortLabel[head[idx]] || head[idx] || "";
+                    return `<td data-label="${esc(label)}">${withFills(c)}</td>`;
+                  })
+                  .join("")}</tr>`
+            )
             .join("")}</tbody></table></div>`
         );
         continue;
