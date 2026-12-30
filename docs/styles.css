@@ -1003,7 +1003,6 @@ img, svg { display: block; max-width: 100%; }
     border-radius: 20px;
   }
   .brand { flex: 1; min-width: 0; }
-  .brand-sub { display: none; }
   .brand-name { font-size: 18px; }
   .head-actions { gap: 6px; }
   .site-nav {
