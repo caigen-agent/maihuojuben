@@ -20,6 +20,18 @@ node server.js
 
 打开 <http://localhost:4399>，注册任意邮箱即可使用。数据库在首次启动时自动创建于 `data/app.db`。
 
+## 在线版
+
+<https://caigen-agent.github.io/maihuojuben/>
+
+GitHub Pages 只能放静态文件，所以线上版是另一套：`docs/` 里是同一份前端，`docs/api-shim.js` 在浏览器里模拟注册登录和复制记录，账号只存在本机浏览器的 localStorage，换设备要重新注册；复制记录也只留在本机。本地 Node 版仍是完整后端。
+
+改完前端或剧本后重新生成静态版：
+
+```bash
+node scripts/build-docs.js
+```
+
 ## 目录
 
 ```
@@ -29,6 +41,9 @@ data/ind-a.js        行业素材库 A（10 个行业）
 data/ind-b.js        行业素材库 B（10 个行业）
 data/formulas.js     9 个公式骨架
 data/library.js      组合出 1000 条剧本
+scripts/build-docs.js      生成 GitHub Pages 静态版
+scripts/static-api-shim.js 静态版在浏览器里模拟接口
+docs/                      静态版产物（GitHub Pages 从这里发布）
 需求文档.md          产品需求与技术说明
 ```
 
