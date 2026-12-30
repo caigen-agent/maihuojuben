@@ -73,7 +73,10 @@
   function setNav(path) {
     const active = path === "scripts" || path.startsWith("s/") ? "scripts" : path;
     document.querySelectorAll("[data-nav]").forEach((a) => {
-      a.classList.toggle("active", a.dataset.nav === active);
+      const selected = a.dataset.nav === active;
+      a.classList.toggle("active", selected);
+      if (selected) a.setAttribute("aria-current", "page");
+      else a.removeAttribute("aria-current");
     });
   }
 
@@ -87,8 +90,8 @@
         <button class="btn btn-ghost btn-sm" data-action="logout" data-head="1">退出</button>`;
     } else {
       headActions.innerHTML = `
-        <button class="btn btn-ghost btn-sm" data-action="login">登录<span class="mobile-register-label"> / 注册</span></button>
-        <button class="btn btn-primary btn-sm" data-action="register">免费注册</button>`;
+        <button class="btn btn-ghost btn-sm" data-action="login">登录</button>
+        <button class="btn btn-primary btn-sm" data-action="register">注册</button>`;
     }
   }
 
@@ -456,47 +459,64 @@
       </a>`;
   }
 
-  function heroPropsHTML() {
-    return `
-      <div class="hero-set" aria-hidden="true">
-        <svg class="flight" viewBox="0 0 1600 460" fill="none" preserveAspectRatio="none">
-          <g stroke="#ff914a" stroke-width="2" stroke-dasharray="6 8" stroke-linecap="round">
-            <path d="M-20 270C40 170 150 150 152 226C154 284 48 262 92 192C140 118 268 160 356 56"/>
-            <path d="M1280 360C1292 312 1362 280 1420 316C1478 352 1392 380 1408 312C1424 236 1520 190 1610 220"/>
-          </g>
-        </svg>
-        <svg class="prop prop-clap" viewBox="0 0 180 180" fill="none">
-          <g transform="rotate(-7 90 96)">
-            <rect x="26" y="70" width="128" height="86" rx="12" fill="#211d1a"/>
-            <rect x="36" y="86" width="108" height="58" rx="8" fill="#fff6e9"/>
-            <rect x="46" y="98" width="58" height="7" rx="3.5" fill="#ff5d10"/>
-            <rect x="46" y="112" width="80" height="6" rx="3" fill="#e6ddd3"/>
-            <rect x="46" y="126" width="66" height="6" rx="3" fill="#e6ddd3"/>
-            <g transform="rotate(-14 26 70)">
-              <rect x="14" y="48" width="132" height="26" rx="9" fill="#ff5d10"/>
-              <path d="M26 48h18l-8 26H18zM56 48h18l-8 26H48zM86 48h18l-8 26H78zM116 48h18l-8 26h-18z" fill="#fff6e9"/>
-            </g>
-          </g>
-        </svg>
-        <svg class="prop prop-phone" viewBox="0 0 180 180" fill="none">
-          <g transform="rotate(8 96 90)">
-            <rect x="52" y="18" width="86" height="150" rx="18" fill="#211d1a"/>
-            <rect x="59" y="26" width="72" height="134" rx="13" fill="#fff6e9"/>
-            <rect x="78" y="31" width="34" height="7" rx="3.5" fill="#211d1a"/>
-            <rect x="68" y="52" width="54" height="40" rx="8" fill="#ffe1c8"/>
-            <path d="M88 61l16 11-16 11z" fill="#ff5d10"/>
-            <rect x="68" y="102" width="54" height="6" rx="3" fill="#ffd6b8"/>
-            <rect x="68" y="116" width="42" height="6" rx="3" fill="#e9e0d6"/>
-            <rect x="68" y="134" width="54" height="18" rx="9" fill="#d14400"/>
-            <rect x="80" y="140" width="30" height="6" rx="3" fill="#fff6e9"/>
-            <circle cx="152" cy="46" r="17" fill="#ffb15c"/>
-            <path d="M145 46h14M152 39v14" stroke="#fff6e9" stroke-width="3.4" stroke-linecap="round"/>
-          </g>
-        </svg>
-        <span class="glint g1">✦</span>
-        <span class="glint g2">✦</span>
-        <span class="glint g3">✦</span>
+  function icon(name) {
+    return `<svg class="ico" aria-hidden="true"><use href="studio/icons.svg#${name}"/></svg>`;
+  }
+
+  const picks = {
+    "beauty-590": ["这瓶香水凭什么贵", "美妆穿搭"],
+    "pets-500": ["一根猫条的考验", "宠物日常"],
+    "digital-209": ["借了三天的耳机", "数码好物"],
+    "drinks-287": ["配送员的零糖气泡水", "餐饮美食"],
+    "jewelry-098": ["珍珠手链转正记", "珠宝配饰"],
+    "restaurant-360": ["拆开一碗重庆小面", "餐饮美食"],
+    "womenswear-246": ["这条衬衫裙找谁", "美妆穿搭"],
+    "travel-318": ["改造现场的海洋馆门票", "文旅体验"]
+  };
+
+  function featuredCard(s) {
+    const item = picks[s.id];
+    if (!item) return cardHTML(s);
+    const title = esc(item[0]);
+    const seconds = Number.parseInt(s.duration, 10);
+    const duration = [Math.floor(seconds / 60), seconds % 60].map((n) => String(n).padStart(2, "0")).join(":");
+    return `<article class="pick">
+      <a href="#/s/${s.id}" title="${esc(s.title)}">
+        <div class="still">
+          <img src="studio/${s.id}.webp" alt="" loading="lazy" width="468" height="260">
+          <span>${duration}</span>
+        </div>
+        <h3>${title}</h3>
+        <p>${esc(s.industry)} · ${esc(s.product)}</p>
+      </a>
+      <button type="button" data-action="copy" data-id="${s.id}" aria-label="复制《${title}》全文">一键复制</button>
+    </article>`;
+  }
+
+  function setupGallery(featured) {
+    const q = document.getElementById("finder-q");
+    const tabs = document.querySelectorAll("[data-category]");
+    const grid = document.getElementById("picks");
+    let category = "全部";
+    function refresh() {
+      const keyword = norm(q.value);
+      const matches = featured.filter((s) => {
+        const [title, group] = picks[s.id] || [s.title, s.industry];
+        return (category === "全部" || category === group) &&
+          norm([title, group, s.industry, s.product, s.title, s.formula].join(" ")).includes(keyword);
+      });
+      grid.innerHTML = matches.map(featuredCard).join("") || `<div class="no-picks">
+        暂无匹配的精选剧本 <button type="submit" form="finder-form">在全部剧本中搜索</button>
       </div>`;
+    }
+    tabs.forEach((button) => button.addEventListener("click", () => {
+      category = button.dataset.category;
+      tabs.forEach((tab) => tab.setAttribute("aria-pressed", String(tab === button)));
+      button.scrollIntoView({ block: "nearest", inline: "nearest" });
+      refresh();
+    }));
+    q.addEventListener("input", refresh);
+    refresh();
   }
 
   /* ---------- 首页 ---------- */
@@ -506,7 +526,8 @@
       view.innerHTML = `<div class="empty" style="margin:60px 24px"><b>内容加载失败</b>刷新页面再试一次。</div>`;
       return;
     }
-    const featured = c.featured.slice(0, 4);
+    const featured = c.featured;
+    const categories = ["全部", ...new Set(featured.map((s) => (picks[s.id] || [null, s.industry])[1]))];
     const faqs = [
       ["这些剧本能直接拿去拍吗", "能。每条都写好了时长、分镜、动作台词、音效和字幕重点，把关键词换成你的真实产品、顾客和场景，就可以照着拍。"],
       ["复制以后怎么用", "在剧本页点「复制全文」，整段粘给任意能生成视频的 AI 工具，附上你的形象照和声音样本；也可以直接照着分镜自己拍。"],
@@ -518,53 +539,43 @@
 
     view.innerHTML = `
       <section class="hero">
-        ${heroPropsHTML()}
         <div class="hero-copy">
-          <h1>好创意，<br><em>好生意<svg class="hero-underline" viewBox="0 0 274 20" fill="none" aria-hidden="true"><path d="M3 16Q94 -2 197 5Q240 7 270 17Q187 6 92 12L9 19Q-2 20 3 16" fill="#ffae57"/></svg></em>。</h1>
-          <p class="hero-lead">从零售到服务，全行业的短视频卖货剧本，按九个创意公式写好。挑一条对味的，把关键词换成你的产品，整段粘给 AI 视频工具就能开拍。</p>
+          <h1>好创意，<em>好生意</em></h1>
+          <p>选一条卖货剧本，<span>换上你的产品就能拍。</span></p>
+          <a class="btn btn-primary hero-go" href="#/scripts">${icon("Sparkles")}开始选剧本 ${icon("ArrowRight")}</a>
         </div>
-        <form class="finder" id="finder-form" role="search" novalidate>
-          <div class="finder-pad">
-            <label class="sr-only" for="finder-q">搜剧本</label>
-            <input id="finder-q" name="q" type="search" autocomplete="off" placeholder="想卖什么？比如女装、手机、零食" enterkeyhint="search" />
+        <img class="hero-art" src="studio/cinema.webp" width="1060" height="451" fetchpriority="high" alt="">
+      </section>
+      <nav class="shortcuts" aria-label="快捷入口">
+        ${[
+          ["script", "剧本库", "按产品搜剧本", "scripts"],
+          ["shop", "按行业找", `覆盖 ${c.industries.length} 个行业`, "?section=industries"],
+          ["clapper", "创意公式", "拆解九种写法", "formulas"],
+          ["copies", "复制记录", "找回用过的剧本", "account"],
+        ].map(([art, label, sub, path]) => `<a href="#/${path}">
+          <img src="studio/${art}.webp" width="54" height="54" alt="">
+          <span><strong>${label}</strong><small>${sub}</small></span></a>`).join("")}
+      </nav>
+      <section class="gallery" id="featured">
+        <form class="gallery-bar" id="finder-form" role="search">
+          <h2>剧本精选</h2>
+          <button class="filter-switch" type="button" aria-expanded="false" aria-controls="finder-tools" data-action="advanced">${icon("SlidersHorizontal")}筛选剧本</button>
+          <div class="gallery-search">
+            <button class="finder-go" aria-label="搜索全部剧本" type="submit">${icon("Search")}</button>
+            <input id="finder-q" type="search" name="q" aria-label="搜索剧本" enterkeyhint="search" placeholder="搜产品、场景或剧本" autocomplete="off">
           </div>
-          <div class="finder-tools">
-            <label class="finder-select">
-              <span>行业</span>
-              <select id="finder-ind" name="ind">
-                <option value="all">全部行业</option>
-                ${c.industries.map((ind) => `<option value="${esc(ind.key)}">${esc(ind.name)}</option>`).join("")}
-              </select>
-            </label>
-            <label class="finder-select">
-              <span>创意</span>
-              <select id="finder-formula" name="f">
-                <option value="all">全部创意</option>
-                ${(c.formulas || []).map((f) => `<option value="${esc(f.no)}">${esc(f.name)}</option>`).join("")}
-              </select>
-            </label>
-            <button class="btn btn-primary finder-go" type="submit">找剧本</button>
+          <div id="finder-tools" hidden>
+            <select id="finder-ind" aria-label="行业"><option value="all">全部行业</option>${c.industries.map((ind) => `<option value="${esc(ind.key)}">${esc(ind.name)}</option>`).join("")}</select>
+            <select id="finder-formula" aria-label="创意公式"><option value="all">全部创意</option>${c.formulas.map((f) => `<option value="${esc(f.no)}">${esc(f.name)}</option>`).join("")}</select>
+            <button class="btn btn-primary" type="submit">查找剧本</button>
           </div>
         </form>
-        <p class="finder-note">${localDemo ? localNote : "免费注册 · 全部剧本都能复制 · 换掉关键词就能拍"}</p>
-        <div class="hero-stats">
-          <span><b>${c.industries.length}</b> 个行业</span>
-          <span><b>${c.formulas.length}</b> 个创意公式</span>
-          <span><b>3</b> 步开拍</span>
+        <div class="categories" role="group" aria-label="筛选精选剧本">
+          ${categories.map((label, i) => `<button data-category="${esc(label)}" aria-pressed="${i === 0}">${esc(label)}</button>`).join("")}
         </div>
+        <div id="picks"></div>
+        ${localDemo ? `<p class="finder-note">${localNote}</p>` : ""}
       </section>
-
-      <section class="section gallery" id="featured">
-        <div class="section-head">
-          <div>
-            <h2 class="section-title">本季精选</h2>
-            <p class="section-desc">从剧本库里挑出来的几条，先看看是什么成色。</p>
-          </div>
-          <a class="section-link" href="#/scripts">更多剧本 →</a>
-        </div>
-        <div class="cards cards-4">${featured.map(cardHTML).join("")}</div>
-      </section>
-
       <section class="section" id="industries">
         <div class="section-head">
           <div>
@@ -588,7 +599,7 @@
         </div>
       </section>
 
-      <section class="dark-band">
+      <section class="dark-band" id="guide">
         <div class="dark-inner">
           <div class="section-head">
             <div>
@@ -638,13 +649,14 @@
         </div>
       </section>
 
-      <section class="section faq">
+      <section class="section faq" id="faq">
         <h2 class="faq-title">常见问题</h2>
         <div class="questions">
           ${faqs.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join("")}
         </div>
         <div class="faq-cta"><a class="btn btn-primary" href="#/scripts">去挑剧本</a></div>
       </section>`;
+    setupGallery(featured);
   }
 
   /* ---------- 登录墙 ---------- */
@@ -799,6 +811,18 @@
         .join("")}`;
   }
 
+  function showActiveIndustry() {
+    const chips = document.getElementById("lib-chips");
+    if (!chips || chips.scrollWidth <= chips.clientWidth) return;
+    const active = chips.querySelector(".active");
+    if (!active) return;
+    const tab = active.getBoundingClientRect();
+    const box = chips.getBoundingClientRect();
+    if (tab.left < box.left || tab.right > box.right) {
+      chips.scrollLeft += tab.left - box.left - (box.width - tab.width) / 2;
+    }
+  }
+
   async function renderLibrary() {
     const current = navigation;
     if (!state.scripts) {
@@ -893,6 +917,7 @@
       updateGrid();
     });
     updateGrid();
+    showActiveIndustry();
   }
 
   function setIndustry(key) {
@@ -900,6 +925,7 @@
     state.page = 1;
     const chips = document.getElementById("lib-chips");
     if (chips) chips.innerHTML = chipsHTML();
+    showActiveIndustry();
     updateGrid();
   }
 
@@ -1295,12 +1321,16 @@
   async function route() {
     navigation++;
     const { path, params } = parseHash();
-    setNav(path);
+    const section = params.get("section");
+    setNav(path || section || "home");
     if (!state.user) {
       document.body.classList.remove("is-detail");
     }
     if (!path) {
-      renderHome();
+      if (!section || !document.getElementById("featured")) renderHome();
+      if (["featured", "industries", "guide", "faq"].includes(section)) {
+        document.getElementById(section).scrollIntoView({ block: "start" });
+      }
       return;
     }
     if (path === "formulas") {
@@ -1344,6 +1374,43 @@
     renderHome();
   }
 
+  const drawer = document.getElementById("navigation");
+  const opener = document.getElementById("open-menu");
+  const shade = document.querySelector(".menu-shade");
+  function menu(open) {
+    const wasOpen = !shade.hidden;
+    drawer.classList.toggle("open", open);
+    shade.hidden = !open;
+    opener.setAttribute("aria-expanded", String(open));
+    document.body.classList.toggle("menu-open", open);
+    if (open) document.getElementById("close-menu").focus();
+    else if (wasOpen) opener.focus({ preventScroll: true });
+  }
+  opener.addEventListener("click", () => menu(true));
+  shade.addEventListener("click", () => menu(false));
+  document.getElementById("close-menu").addEventListener("click", () => menu(false));
+  drawer.addEventListener("click", (e) => {
+    const a = e.target.closest("a");
+    if (!a) return;
+    menu(false);
+    if (a.hash === location.hash) {
+      e.preventDefault();
+      scrollTop();
+      route();
+    }
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !shade.hidden) menu(false);
+    if (e.key !== "Tab" || shade.hidden) return;
+    const first = drawer.querySelector("button");
+    const last = drawer.lastElementChild;
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  });
+  window.addEventListener("resize", () => {
+    if (!shade.hidden && window.innerWidth > 960) menu(false);
+  });
+
   /* ---------- 事件 ---------- */
   document.addEventListener("click", async (event) => {
     const actionEl = event.target.closest("[data-action]");
@@ -1354,7 +1421,11 @@
     }
     const action = actionEl.dataset.action;
 
-    if (action === "retry") {
+    if (action === "advanced") {
+      const tools = document.getElementById("finder-tools");
+      tools.hidden = !tools.hidden;
+      actionEl.setAttribute("aria-expanded", String(!tools.hidden));
+    } else if (action === "retry") {
       route();
     } else if (action === "login") {
       if (event.target.closest(".empty")) state.pending = location.hash;
@@ -1377,6 +1448,11 @@
       if (location.hash && location.hash !== "#/") location.hash = "#/";
       else route();
     } else if (action === "copy") {
+      if (!state.user) {
+        state.pending = `#/s/${actionEl.dataset.id}`;
+        openAuth("login");
+        return;
+      }
       actionEl.disabled = true;
       try {
         await copyScript(actionEl.dataset.id);
@@ -1415,8 +1491,10 @@
   });
 
   window.addEventListener("hashchange", () => {
+    menu(false);
+    state.pending = null;
     closeModal();
-    scrollTop();
+    if (!parseHash().params.has("section")) scrollTop();
     route();
   });
 

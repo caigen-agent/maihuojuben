@@ -166,10 +166,11 @@ const formulaMeta = formulas.map(({ no, name, line, duration, tagline }) => ({
   tagline
 }));
 
-const featured = industries.slice(0, 8).map((ind, i) => {
-  const list = byIndustry[ind.key];
-  return list[(i * 7 + 3) % list.length];
-});
+// 首页封面与剧本一一对应，更新选片时同步 public/studio 和首页短标题。
+const featured = [
+  "beauty-590", "pets-500", "digital-209", "drinks-287",
+  "jewelry-098", "restaurant-360", "womenswear-246", "travel-318",
+].map((id) => scriptById.get(id));
 
 // 搜索用：货品的通俗叫法、行业的同义叫法、同类词组。都只发一份。
 const productKeywords = Object.create(null);

@@ -13,6 +13,7 @@ fs.mkdirSync(out, { recursive: true });
 for (const file of ["styles.css", "app.js", "pictos.js"]) {
   fs.copyFileSync(path.join(docs, file), path.join(out, file));
 }
+fs.cpSync(path.join(docs, "studio"), path.join(out, "studio"), { recursive: true });
 fs.cpSync(path.join(docs, "fonts"), path.join(out, "fonts"), { recursive: true });
 
 const html = fs
