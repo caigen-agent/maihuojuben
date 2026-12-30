@@ -7,6 +7,7 @@
     scripts: null,
     filter: "all",
     q: "",
+    sort: "default",
     shown: 24,
     detail: null,
     pending: null,
@@ -99,6 +100,7 @@
         <p class="sc-tag">${esc(s.tagline)}</p>
         <div class="sc-foot">
           <span class="sc-formula">${esc(s.formula)}</span>
+          <span class="sc-refs" title="被复制的次数">引用 ${fmtNum(s.copies || 0)}</span>
           <span class="sc-time">${esc(s.duration)}</span>
         </div>
       </a>`;
@@ -284,7 +286,7 @@
   function filteredScripts() {
     if (!state.scripts) return [];
     const q = state.q.trim().toLowerCase();
-    return state.scripts.filter((s) => {
+    const list = state.scripts.filter((s) => {
       if (state.filter !== "all" && s.industryKey !== state.filter) return false;
       if (!q) return true;
       return [s.title, s.product, s.industry, s.formula, s.tagline]
@@ -292,6 +294,8 @@
         .toLowerCase()
         .includes(q);
     });
+    if (state.sort === "hot") list.sort((a, b) => (b.copies || 0) - (a.copies || 0));
+    return list;
   }
 
   function updateGrid() {
@@ -343,6 +347,13 @@
             <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="5" stroke="currentColor" stroke-width="1.5"/><path d="M11 11l3.5 3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
             <input id="search-input" type="search" placeholder="搜标题、产品、行业或公式" value="${esc(state.q)}" />
           </label>
+          <label class="sort-box">
+            <span>排序</span>
+            <select id="sort-select">
+              <option value="default" ${state.sort === "default" ? "selected" : ""}>默认</option>
+              <option value="hot" ${state.sort === "hot" ? "selected" : ""}>引用最多</option>
+            </select>
+          </label>
           <span class="count-note" id="lib-count"></span>
         </div>
         <div class="chips" id="lib-chips">${chipsHTML()}</div>
@@ -353,6 +364,12 @@
     const input = document.getElementById("search-input");
     input.addEventListener("input", () => {
       state.q = input.value;
+      state.shown = 24;
+      updateGrid();
+    });
+    const sortSelect = document.getElementById("sort-select");
+    sortSelect.addEventListener("change", () => {
+      state.sort = sortSelect.value;
       state.shown = 24;
       updateGrid();
     });
@@ -466,6 +483,7 @@
               <span>时长 <b>${esc(s.duration)}</b></span>
               <span>公式 <b>${esc(s.formula)}</b></span>
               <span>产品示例 <b>${esc(s.product)}</b></span>
+              <span>引用 <b id="detail-copies">${fmtNum(s.copies || 0)}</b> 次</span>
             </div>
             <p class="sheet-tag">${esc(s.tagline)}</p>
             <div class="sheet-body">${renderBody(data.body)}</div>
@@ -726,9 +744,19 @@
       toast(err.message);
       return;
     }
+    if (payload.copies != null) {
+      const item = (state.scripts || []).find((x) => x.id === id);
+      if (item) item.copies = payload.copies;
+      if (state.catalog && state.catalog.featured) {
+        const feat = state.catalog.featured.find((x) => x.id === id);
+        if (feat) feat.copies = payload.copies;
+      }
+      const el = document.getElementById("detail-copies");
+      if (el) el.textContent = fmtNum(payload.copies);
+    }
     try {
       await writeClipboard(payload.body);
-      toast("已复制，粘给 AI 视频工具就能开拍");
+      toast("已复制，引用次数 +1");
     } catch {
       openManualCopy(payload.title, payload.body);
     }

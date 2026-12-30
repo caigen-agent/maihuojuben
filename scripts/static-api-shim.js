@@ -48,6 +48,14 @@
   function copies() {
     return read("mhj_copies", []);
   }
+  function copyCounts() {
+    const counts = new Map();
+    for (const row of copies()) counts.set(row.id, (counts.get(row.id) || 0) + 1);
+    return counts;
+  }
+  function withCopies(list, counts) {
+    return list.map((s) => ({ ...s, copies: counts.get(s.id) || 0 }));
+  }
   function sessionEmail() {
     return localStorage.getItem("mhj_session") || "";
   }
@@ -147,13 +155,17 @@
     }
 
     if (pathname === "/api/catalog" && method === "GET") {
-      return json(200, DATA.catalog);
+      const counts = copyCounts();
+      return json(200, {
+        ...DATA.catalog,
+        featured: withCopies(DATA.catalog.featured || [], counts),
+      });
     }
 
     if (!user) return json(401, { error: "请先登录" });
 
     if (pathname === "/api/scripts" && method === "GET") {
-      return json(200, { scripts: DATA.scripts });
+      return json(200, { scripts: withCopies(DATA.scripts, copyCounts()) });
     }
 
     const one = pathname.match(/^\/api\/scripts\/([\w-]+)$/);
@@ -162,7 +174,10 @@
       if (!s) return json(404, { error: "没有这条剧本" });
       try {
         const bodies = await loadBodies(s.id);
-        return json(200, { script: s, body: bodies[s.id] });
+        return json(200, {
+          script: { ...s, copies: copyCounts().get(s.id) || 0 },
+          body: bodies[s.id],
+        });
       } catch (err) {
         return json(500, { error: err.message });
       }
@@ -181,7 +196,12 @@
       const list = copies();
       list.push({ email: user.email, id: s.id, at: Date.now() });
       write("mhj_copies", list);
-      return json(200, { title: s.title, body: bodies[s.id] });
+      const counts = copyCounts();
+      return json(200, {
+        title: s.title,
+        body: bodies[s.id],
+        copies: counts.get(s.id) || 0,
+      });
     }
 
     if (pathname === "/api/me/copies" && method === "GET") {

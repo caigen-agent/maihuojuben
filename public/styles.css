@@ -376,6 +376,7 @@ button, input, textarea { font: inherit; color: inherit; }
   color: var(--muted);
 }
 .sc-formula { background: #efe6d3; padding: 2px 8px; border-radius: 1px; color: var(--ink-2); }
+.sc-refs { color: var(--muted); }
 .sc-time { margin-left: auto; }
 
 /* 深色步骤带 */
@@ -434,6 +435,25 @@ button, input, textarea { font: inherit; color: inherit; }
 .search svg { flex: none; color: var(--muted); }
 .search input { border: 0; outline: 0; background: transparent; width: 100%; font-size: 14px; }
 .search input::placeholder { color: var(--muted); }
+.sort-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--line);
+  background: var(--paper-2);
+  padding: 8px 12px;
+  border-radius: 2px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.sort-box select {
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font-size: 13px;
+  color: var(--ink);
+  cursor: pointer;
+}
 .count-note { font-size: 12.5px; color: var(--muted); margin-left: auto; white-space: nowrap; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 30px; padding-bottom: 22px; border-bottom: 1px solid var(--line); }
 .chip {

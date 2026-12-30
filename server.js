@@ -55,7 +55,13 @@ const q = {
   copiesByUser: db.prepare(
     "SELECT script_id, MAX(created_at) AS created_at FROM copies WHERE user_id = ? GROUP BY script_id ORDER BY created_at DESC LIMIT 20"
   ),
+  copyCounts: db.prepare("SELECT script_id, COUNT(*) AS n FROM copies GROUP BY script_id"),
+  copyCountByScript: db.prepare("SELECT COUNT(*) AS n FROM copies WHERE script_id = ?"),
 };
+
+function copyCountMap() {
+  return new Map(q.copyCounts.all().map((row) => [row.script_id, row.n]));
+}
 
 function hashPassword(password, salt) {
   return crypto.scryptSync(password, salt, 64).toString("hex");
@@ -222,25 +228,33 @@ async function handleApi(req, res, pathname) {
   }
 
   if (pathname === "/api/catalog" && method === "GET") {
+    const counts = copyCountMap();
     return json(res, 200, {
       industries,
       formulas,
       total: scripts.length,
-      featured: featured.map(meta),
+      featured: featured.map((s) => ({ ...meta(s), copies: counts.get(s.id) || 0 })),
     });
   }
 
   if (!user) return json(res, 401, { error: "请先登录" });
 
   if (pathname === "/api/scripts" && method === "GET") {
-    return json(res, 200, { scripts: scripts.map(meta) });
+    const counts = copyCountMap();
+    return json(res, 200, {
+      scripts: scripts.map((s) => ({ ...meta(s), copies: counts.get(s.id) || 0 })),
+    });
   }
 
   const one = pathname.match(/^\/api\/scripts\/([\w-]+)$/);
   if (one && method === "GET") {
     const s = scriptById.get(one[1]);
     if (!s) return json(res, 404, { error: "没有这条剧本" });
-    return json(res, 200, { script: meta(s), body: s.body, replaces: s.replaces });
+    return json(res, 200, {
+      script: { ...meta(s), copies: q.copyCountByScript.get(s.id).n },
+      body: s.body,
+      replaces: s.replaces,
+    });
   }
 
   const copy = pathname.match(/^\/api\/scripts\/([\w-]+)\/copy$/);
@@ -248,7 +262,11 @@ async function handleApi(req, res, pathname) {
     const s = scriptById.get(copy[1]);
     if (!s) return json(res, 404, { error: "没有这条剧本" });
     q.insertCopy.run(user.id, s.id, Date.now());
-    return json(res, 200, { title: s.title, body: s.body });
+    return json(res, 200, {
+      title: s.title,
+      body: s.body,
+      copies: q.copyCountByScript.get(s.id).n,
+    });
   }
 
   if (pathname === "/api/me/copies" && method === "GET") {
