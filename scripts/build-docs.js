@@ -1,4 +1,5 @@
-// 生成 docs/：把前端与 1000 条剧本打包成可直接放 GitHub Pages 的静态站点。
+// 生成 docs/：把前端与 10000 条剧本打包成可直接放 GitHub Pages 的静态站点。
+// 正文按行业拆成 20 个懒加载文件，打开某条剧本时只加载它所在的行业。
 const fs = require("node:fs");
 const path = require("node:path");
 const { industries, formulas, scripts, featured } = require("../data/library");
@@ -31,10 +32,23 @@ const payload = {
 };
 
 fs.writeFileSync(path.join(out, "data.js"), `window.MHJ=${JSON.stringify(payload)};\n`);
-fs.writeFileSync(
-  path.join(out, "bodies.js"),
-  `window.MHJ_BODIES=${JSON.stringify(Object.fromEntries(scripts.map((s) => [s.id, s.body])))};\n`
-);
+
+const bodiesDir = path.join(out, "bodies");
+fs.rmSync(bodiesDir, { recursive: true, force: true });
+fs.mkdirSync(bodiesDir, { recursive: true });
+for (const ind of industries) {
+  const entries = scripts
+    .filter((s) => s.industryKey === ind.key)
+    .map((s) => [s.id, s.body]);
+  fs.writeFileSync(
+    path.join(bodiesDir, `${ind.key}.js`),
+    `Object.assign(window.MHJ_BODIES=window.MHJ_BODIES||{},{${entries
+      .map(([id, body]) => `${JSON.stringify(id)}:${JSON.stringify(body)}`)
+      .join(",")}});\n`
+  );
+}
+fs.rmSync(path.join(out, "bodies.js"), { force: true });
+
 fs.copyFileSync(path.join(root, "public/styles.css"), path.join(out, "styles.css"));
 fs.copyFileSync(path.join(root, "public/app.js"), path.join(out, "app.js"));
 fs.copyFileSync(path.join(__dirname, "static-api-shim.js"), path.join(out, "api-shim.js"));
@@ -50,4 +64,4 @@ const html = fs
 fs.writeFileSync(path.join(out, "index.html"), html);
 
 const kb = (Buffer.byteLength(fs.readFileSync(path.join(out, "data.js"))) / 1024 / 1024).toFixed(2);
-console.log(`docs/ 已生成：${scripts.length} 条剧本，data.js ${kb} MB`);
+console.log(`docs/ 已生成：${scripts.length} 条剧本，data.js ${kb} MB，正文 ${industries.length} 个行业分片`);

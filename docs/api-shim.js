@@ -9,20 +9,26 @@
   const metaById = new Map(DATA.scripts.map((s) => [s.id, s]));
   const realFetch = window.fetch ? window.fetch.bind(window) : null;
   const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  let bodiesPromise = null;
+  const chunkPromises = {};
 
-  function loadBodies() {
-    if (window.MHJ_BODIES) return Promise.resolve(window.MHJ_BODIES);
-    if (!bodiesPromise) {
-      bodiesPromise = new Promise((resolve, reject) => {
+  function loadBodies(id) {
+    const meta = metaById.get(id);
+    if (!meta) return Promise.reject(new Error("没有这条剧本"));
+    if (window.MHJ_BODIES && window.MHJ_BODIES[id]) return Promise.resolve(window.MHJ_BODIES);
+    const key = meta.industryKey;
+    if (!chunkPromises[key]) {
+      chunkPromises[key] = new Promise((resolve, reject) => {
         const el = document.createElement("script");
-        el.src = "bodies.js";
-        el.onload = () => resolve(window.MHJ_BODIES);
+        el.src = `bodies/${key}.js`;
+        el.onload = () => resolve(window.MHJ_BODIES || {});
         el.onerror = () => reject(new Error("正文加载失败，刷新重试"));
         document.head.appendChild(el);
       });
     }
-    return bodiesPromise;
+    return chunkPromises[key].then((bodies) => {
+      if (!bodies[id]) throw new Error("正文加载失败，刷新重试");
+      return bodies;
+    });
   }
 
   function read(key, fallback) {
@@ -155,7 +161,7 @@
       const s = metaById.get(one[1]);
       if (!s) return json(404, { error: "没有这条剧本" });
       try {
-        const bodies = await loadBodies();
+        const bodies = await loadBodies(s.id);
         return json(200, { script: s, body: bodies[s.id] });
       } catch (err) {
         return json(500, { error: err.message });
@@ -168,7 +174,7 @@
       if (!s) return json(404, { error: "没有这条剧本" });
       let bodies;
       try {
-        bodies = await loadBodies();
+        bodies = await loadBodies(s.id);
       } catch (err) {
         return json(500, { error: err.message });
       }

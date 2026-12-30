@@ -166,7 +166,7 @@
         <div class="section-head">
           <div>
             <h2 class="section-title">按行业挑剧本</h2>
-            <p class="section-desc">二十个行业，每个五十条，都按同一套公式写。</p>
+            <p class="section-desc">二十个行业，每个五百条，都按同一套公式写。</p>
           </div>
           <a class="section-link" href="#/scripts">查看全部 ${fmtNum(c.total)} 条</a>
         </div>
@@ -189,7 +189,7 @@
         <div class="section-head">
           <div>
             <h2 class="section-title">本季精选</h2>
-            <p class="section-desc">从一千条里挑出来的几条，先看看是什么成色。</p>
+            <p class="section-desc">从一万条里挑出来的几条，先看看是什么成色。</p>
           </div>
           <a class="section-link" href="#/scripts">更多剧本</a>
         </div>
@@ -257,7 +257,7 @@
       <div class="library">
         <div class="empty">
           <b>先登录，再挑剧本</b>
-          注册免费，注册完就能看全部 ${state.catalog ? fmtNum(state.catalog.total) : "1000"} 条剧本、复制全文。
+          注册免费，注册完就能看全部 ${state.catalog ? fmtNum(state.catalog.total) : "10000"} 条剧本、复制全文。
           <div style="margin-top:20px"><button class="btn btn-primary" data-action="login">登录 / 注册</button></div>
         </div>
       </div>`;
@@ -506,7 +506,7 @@
     view.innerHTML = `
       <div class="page-head">
         <h1 class="page-title">创意公式</h1>
-        <p class="page-sub">一千条剧本都从这九个公式里长出来。每条剧本页都会标出它用的是哪一条，照着公式改，比凭感觉写稳。</p>
+        <p class="page-sub">一万条剧本都从这九个公式里长出来。每条剧本页都会标出它用的是哪一条，照着公式改，比凭感觉写稳。</p>
       </div>
       <div class="library">
         <div class="formula-grid">
@@ -562,7 +562,7 @@
               <dt>昵称</dt><dd>${esc(u.nickname)}</dd>
               <dt>邮箱</dt><dd>${esc(u.email)}</dd>
               <dt>注册时间</dt><dd>${joined}</dd>
-              <dt>使用权限</dt><dd>全部 ${state.catalog ? fmtNum(state.catalog.total) : "1000"} 条剧本</dd>
+              <dt>使用权限</dt><dd>全部 ${state.catalog ? fmtNum(state.catalog.total) : "10000"} 条剧本</dd>
             </dl>
           </div>
           <div class="panel">
