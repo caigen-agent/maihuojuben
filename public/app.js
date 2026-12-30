@@ -128,11 +128,39 @@
     knowledge: "book-open"
   };
   const PIC_RULES = {
-    beauty: [[/香水/, "spray-can"], [/洗发|护发|发膜|育发|头皮|精油/, "droplets"]],
-    womenswear: [[/包|行李箱/, "shopping-bag"], [/鞋/, "footprints"]],
-    menswear: [[/包|钱包|行李箱|双肩/, "shopping-bag"], [/鞋|拖鞋/, "footprints"]],
-    baby: [[/书|绘本/, "book-open"]],
-    snacks: [[/咖啡/, "coffee"], [/茶/, "cup-soda"]],
+    beauty: [
+      [/香水|喷雾/, "spray-can"],
+      [/洗发|护发|发膜|育发|头皮/, "droplets"],
+      [/祛痘/, "cross"],
+      [/面膜|眼膜|泥膜|导出贴/, "smile"],
+      [/精华|霜|乳|洗面奶|爽肤|卸妆|磨砂|颈/, "droplets"],
+      [/口红|唇釉|唇膏|粉底|遮瑕|气垫|散粉|腮红|眼影|眉|眼线|睫毛|美妆蛋|妆前/, "sparkles"],
+      [/棉|巾|贴|套装/, "package"]
+    ],
+    womenswear: [[/包|行李箱/, "shopping-bag"], [/鞋|丝袜|光腿/, "footprints"], [/睡衣|家居服|睡裙/, "bed-double"]],
+    menswear: [[/包|钱包|行李箱|双肩/, "shopping-bag"], [/鞋|拖鞋|袜/, "footprints"], [/睡衣/, "bed-double"]],
+    baby: [
+      [/奶粉|奶瓶|储奶/, "milk"],
+      [/米粉|果泥|辅食/, "apple"],
+      [/水壶|保温杯|水杯/, "cup-soda"],
+      [/牙膏|牙刷/, "smile"],
+      [/指甲剪/, "scissors"],
+      [/早教机/, "presentation"],
+      [/床|枕|爬行垫|睡袋/, "bed-double"],
+      [/餐椅|安全座椅|门栏/, "armchair"],
+      [/鞋|袜/, "footprints"],
+      [/卫衣|外套|连衣裙|内裤|长裤|家居服|连体衣|帽子|书包|围兜|衣服/, "shirt"],
+      [/泳|浴|洗头|马桶|湿巾|洗衣|抚触|面霜|洗护/, "droplets"],
+      [/防晒|驱蚊/, "spray-can"],
+      [/积木|公仔|玩具|滑板车/, "sparkles"]
+    ],
+    snacks: [
+      [/咖啡/, "coffee"],
+      [/卤蛋|鸡蛋/, "egg"],
+      [/火锅|方便面|螺蛳粉|速食|粥|卤味|肉干|肉脯|鸭脖|鸡爪|火腿|午餐肉/, "cooking-pot"],
+      [/蜂蜜|酱|辣椒/, "droplets"],
+      [/坚果|瓜子|果干|海苔|薯片|饼干|果冻|话梅|山楂|米饼|麻薯|枣|桃酥|沙琪玛|蛋卷|麻花|爆米花|巧克力|奶糖|冰淇淋|月饼|礼盒|礼包|代餐/, "package"]
+    ],
     fresh: [
       [/牛油果/, "apple"],
       [/蛋/, "egg"],
@@ -180,12 +208,47 @@
       [/电|开关|插座/, "zap"],
       [/水|龙头|花洒|地漏|马桶|盆|卫浴/, "droplets"]
     ],
-    auto: [[/充电|电源/, "zap"]],
-    pets: [[/鱼缸|鱼食/, "fish"]],
+    auto: [
+      [/充气|启动电源|胎压|车充|充电/, "zap"],
+      [/洗车|玻璃水|防冻液|清洗/, "droplets"],
+      [/坐垫|脚垫|座套|头枕|靠垫/, "armchair"],
+      [/急救|灭火|警示/, "shield"],
+      [/冰箱/, "refrigerator"],
+      [/保温箱|水杯/, "cup-soda"],
+      [/吸尘|拖把|炭包|清洁/, "brush"],
+      [/手机支架|蓝牙/, "smartphone"],
+      [/儿童|增高垫|安全座椅/, "baby"],
+      [/贴膜|贴纸|车蜡|镀晶|补漆/, "sparkles"],
+      [/轮胎|链条|雨刷/, "cog"]
+    ],
+    pets: [
+      [/鱼缸|鱼食/, "fish"],
+      [/奶粉/, "milk"],
+      [/粮|罐|冻干|零食|猫条|肉条|骨|猫薄荷/, "package"],
+      [/窝|垫|毯|床/, "bed-double"],
+      [/沐浴|饮水|洗澡盆|水杯/, "droplets"],
+      [/玩具|逗猫棒|抓板|球/, "sparkles"],
+      [/剃毛|毛刷|剪|梳|吸毛/, "brush"],
+      [/益生菌|钙/, "pill"],
+      [/尿垫|尿不湿/, "baby"]
+    ],
     fitness: [[/鞋|袜/, "footprints"], [/衣|服|T恤/, "shirt"]],
-    education: [[/绘本|资料|教辅/, "book-open"]],
+    education: [
+      [/钢琴|声乐|古筝|舞蹈|街舞|美术|绘画|书法|口才|播音|乐高/, "presentation"],
+      [/英语|阅读|语文|作文|识字|绘本|读书|资料|教辅/, "book-open"],
+      [/编程|科学实验|机器人/, "cog"],
+      [/AI|学习机|办公软件|剪辑|电商|提示词|打印|点读笔/, "laptop"],
+      [/体育|体适能/, "dumbbell"],
+      [/研学|留学/, "plane"],
+      [/家庭|亲子|家长/, "baby"]
+    ],
     restaurant: [[/蛋糕|甜品|烘焙|糕|面包|饼/, "croissant"], [/咖啡|奶茶/, "coffee"]],
-    jewelry: [[/眼镜|墨镜/, "glasses"]],
+    jewelry: [
+      [/眼镜|墨镜/, "glasses"],
+      [/首饰盒/, "package"],
+      [/皮带|丝巾|帽子|围巾/, "shirt"],
+      [/发箍|发夹|发簪|胸针|袖扣/, "sparkles"]
+    ],
     farm: [
       [/油|辣椒面|花椒|八角|酱|醋/, "droplets"],
       [/米|面|糁|绿豆|黄豆|薏米|燕麦|杂粮|粉条|荞麦|小米/, "wheat"],
@@ -193,10 +256,121 @@
       [/蛋/, "egg"]
     ],
     office: [[/灯/, "lamp"], [/键盘|鼠标|打印|扩展坞|显示器/, "laptop"], [/杯|保温/, "cup-soda"]],
-    furniture: [[/床/, "bed-double"], [/沙发/, "sofa"]],
-    wellness: [[/奶/, "milk"]],
+    furniture: [[/茶几|电视柜/, "tv"], [/床/, "bed-double"], [/沙发/, "sofa"], [/柜|架/, "package"]],
+    wellness: [
+      [/泡脚|足|蒸汽|热敷|暖|盐袋/, "droplets"],
+      [/按摩|筋膜|靠垫|刮痧|拔罐|梳/, "heart"],
+      [/血压计/, "stethoscope"],
+      [/奶粉/, "milk"],
+      [/茶|原浆|蜂蜜/, "cup-soda"],
+      [/香薰|喷雾/, "spray-can"],
+      [/片|胶囊|维生素|鱼油|褪黑素|叶黄素|益生菌|氨糖|钙|辅酶|蜂胶|灵芝|石斛/, "pill"],
+      [/干|丸|燕窝|桃胶|银耳|阿胶|枸杞|桑葚|桂圆|芝麻/, "package"]
+    ],
     clinic: [[/牙|口腔|洁牙/, "smile"]],
-    salon: [[/美甲|甲片/, "sparkles"]]
+    salon: [
+      [/美甲|甲片|卸甲|修甲|脱毛/, "sparkles"],
+      [/肩颈|开背|精油|采耳/, "heart"],
+      [/皮肤|补水|小气泡|毛孔|美白|紧致|祛痘/, "droplets"],
+      [/妆|写真|舞台|眉|唇|眼线|睫毛|美瞳|修面/, "smile"],
+      [/发|剪|烫|染|造型|刘海|焗油/, "scissors"]
+    ],
+    realestate: [[/商铺|写字楼|临街/, "store"], [/车位/, "car"]],
+    carsale: [[/充电桩/, "zap"]],
+    hotel: [
+      [/帐篷|树屋|小院|庭院|露台|民宿|公寓|两居/, "house"],
+      [/早餐/, "croissant"],
+      [/会议|团建/, "presentation"],
+      [/温泉|浴缸/, "droplets"],
+      [/电竞|影音/, "tv"],
+      [/亲子|家庭/, "baby"]
+    ],
+    travel: [
+      [/温泉/, "droplets"],
+      [/露营|营地/, "house"],
+      [/采摘/, "apple"],
+      [/动物园|海洋馆/, "paw-print"],
+      [/研学/, "graduation-cap"],
+      [/演出/, "presentation"],
+      [/农家乐/, "utensils"],
+      [/旅拍/, "sparkles"],
+      [/一日游|两日游|跟团|定制/, "plane"]
+    ],
+    wedding: [
+      [/婚车/, "car"],
+      [/喜糖|伴手礼|礼盒/, "package"],
+      [/主持|策划/, "presentation"],
+      [/场地|布置/, "store"],
+      [/跟妆|妆/, "sparkles"],
+      [/请柬/, "pen-line"]
+    ],
+    franchise: [
+      [/汽修|洗车/, "car"],
+      [/美甲|采耳/, "scissors"],
+      [/快递|驿站/, "package"],
+      [/教培/, "graduation-cap"],
+      [/宠物/, "paw-print"],
+      [/选址|费用|明细/, "pen-line"]
+    ],
+    factory: [
+      [/风扇|空压机/, "fan"],
+      [/五金|阀门|轴承|模具|冲压|管件/, "hammer"],
+      [/传感器|激光|电机/, "zap"],
+      [/胶水/, "droplets"]
+    ],
+    enterprise: [
+      [/云服务|CRM|小程序|网站|数据/, "laptop"],
+      [/商标|财税/, "scale"],
+      [/设计|广告|品牌|包装/, "pen-line"],
+      [/招聘|客服/, "user-round"],
+      [/短视频|拍摄|直播|展会/, "presentation"],
+      [/礼品/, "package"]
+    ],
+    legal: [
+      [/合同|协议|审查|模板/, "book-open"],
+      [/注册|记账|税务|筹划/, "pen-line"],
+      [/商标|知识产权/, "shield"],
+      [/顾问/, "briefcase"]
+    ],
+    finance: [
+      [/车险/, "car"],
+      [/宠物/, "paw-print"],
+      [/少儿|教育年金/, "graduation-cap"],
+      [/家财|财产/, "house"],
+      [/养老|寿险/, "heart"],
+      [/知识|手册/, "book-open"],
+      [/旅行/, "plane"]
+    ],
+    hr: [
+      [/骑手|快递|分拣/, "package"],
+      [/司机/, "car"],
+      [/保安/, "shield"],
+      [/电工|焊工/, "zap"],
+      [/厨师/, "utensils"],
+      [/月嫂|育儿|家政|保洁|小时工/, "house"],
+      [/校招|实习|学历/, "graduation-cap"],
+      [/劳务派遣|蓝领/, "briefcase"],
+      [/普工|工厂/, "cog"]
+    ],
+    training: [
+      [/电工证|焊工证|叉车证/, "zap"],
+      [/消防|安全生产|应急/, "shield"],
+      [/AI|数字化办公|办公/, "laptop"],
+      [/客服|销售话术/, "user-round"],
+      [/团建|拓展/, "heart"],
+      [/参访/, "store"],
+      [/认证|管理培训|内训师/, "graduation-cap"],
+      [/食品安全/, "utensils"]
+    ],
+    knowledge: [
+      [/写作|公众号/, "pen-line"],
+      [/短视频|直播|小红书|IP/, "presentation"],
+      [/面试|简历|职场|咨询/, "user-round"],
+      [/理财/, "gem"],
+      [/训练营|陪跑|考证/, "graduation-cap"],
+      [/社群|会员|读书会/, "user-round"],
+      [/选品/, "package"]
+    ]
   };
 
   function picKeyFor(s) {
@@ -214,6 +388,46 @@
     return `<i class="sc-pic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${inner}</svg></i>`;
   }
 
+  function hashStr(str) {
+    let h = 0;
+    for (let i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) | 0;
+    return Math.abs(h);
+  }
+
+  const ART_ACCENTS = ["#ffb15c", "#ff8a3d", "#ffd28a", "#f2a06b"];
+
+  function artHTML(s) {
+    const inner = (window.MHJ_PIC || {})[picKeyFor(s)];
+    if (!inner) return "";
+    const h = hashStr(s.id);
+    const v = h % 4;
+    const accent = ART_ACCENTS[(h >> 3) % ART_ACCENTS.length];
+    let bg = "";
+    if (v === 0) {
+      bg = `<circle cx="60" cy="56" r="41" fill="#fff" opacity=".55"/>
+        <path d="M18 76c8-26 32-42 62-40" stroke="${accent}" stroke-width="2.4" stroke-linecap="round" opacity=".8"/>
+        <circle cx="97" cy="22" r="6" fill="${accent}" opacity=".75"/>`;
+    } else if (v === 1) {
+      bg = `<g transform="rotate(-6 60 58)">
+          <rect x="21" y="19" width="78" height="78" rx="20" fill="#fff" opacity=".6"/>
+          <rect x="21.8" y="19.8" width="76.4" height="76.4" rx="19" fill="none" stroke="${accent}" stroke-width="1.8" opacity=".55"/>
+        </g>
+        <circle cx="101" cy="98" r="5.5" fill="${accent}" opacity=".8"/>
+        <circle cx="16" cy="24" r="3.5" fill="${accent}" opacity=".6"/>`;
+    } else if (v === 2) {
+      bg = `<circle cx="60" cy="58" r="34" fill="#fff" opacity=".4"/>
+        <g stroke="var(--burnt)" stroke-width="2.6" stroke-linecap="round" opacity=".55">
+          <path d="M22 34V24h12M86 24h12v10M98 82v10H86M34 92H22V82"/>
+        </g>
+        <circle cx="96" cy="30" r="5" fill="${accent}" opacity=".8"/>`;
+    } else {
+      bg = `<path d="M14 104a46 46 0 0 1 92 0z" fill="#fff" opacity=".5"/>
+        <path d="M20 96a40 40 0 0 1 80 0" stroke="${accent}" stroke-width="2.2" stroke-dasharray="2 7" stroke-linecap="round" opacity=".7"/>
+        <circle cx="99" cy="30" r="6" fill="${accent}" opacity=".75"/>`;
+    }
+    return `<svg class="sc-art" viewBox="0 0 120 120" aria-hidden="true" fill="none" stroke="var(--burnt)" stroke-linecap="round" stroke-linejoin="round">${bg}<g transform="translate(28 24) scale(2.7)" stroke-width="0.85">${inner}</g></svg>`;
+  }
+
   /* ---------- 卡片 ---------- */
   function cardHTML(s) {
     const no = s.id.split("-").pop();
@@ -225,6 +439,7 @@
             <span class="sc-ind">${picHTML(s)}<span>${esc(s.industry)}</span></span>
           </div>
           <h3 class="sc-title">${esc(s.title)}</h3>
+          ${artHTML(s)}
           <span class="sc-mark" aria-hidden="true">${esc(s.formulaNo)}</span>
           <span class="sc-time">${esc(s.duration)}</span>
         </div>
@@ -605,10 +820,11 @@
       </div>
       <div class="library">
         <div class="toolbar">
-          <label class="search">
+          <div class="search">
             <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="5" stroke="currentColor" stroke-width="1.5"/><path d="M11 11l3.5 3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-            <input id="search-input" type="search" placeholder="搜你卖的货，比如 女装、手机、零食" value="${esc(state.q)}" />
-          </label>
+            <input id="search-input" type="search" aria-label="搜索剧本" placeholder="搜你卖的货，比如 女装、手机、零食" value="${esc(state.q)}" />
+            <button class="search-go" type="button" id="search-go">搜索</button>
+          </div>
           <label class="sort-box">
             <span>创意</span>
             <select id="formula-select">
@@ -640,6 +856,20 @@
       state.q = input.value;
       state.page = 1;
       updateGrid();
+    });
+    const searchGo = document.getElementById("search-go");
+    const runSearch = () => {
+      state.q = input.value.trim();
+      state.page = 1;
+      updateGrid();
+      document.getElementById("lib-grid").scrollIntoView({ behavior: "smooth", block: "start" });
+    };
+    searchGo.addEventListener("click", runSearch);
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        runSearch();
+      }
     });
     const formulaSelect = document.getElementById("formula-select");
     formulaSelect.addEventListener("change", () => {
