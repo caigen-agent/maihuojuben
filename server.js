@@ -183,7 +183,14 @@ function parseCookies(req) {
   const header = req.headers.cookie || "";
   for (const part of header.split(";")) {
     const idx = part.indexOf("=");
-    if (idx > -1) out[part.slice(0, idx).trim()] = decodeURIComponent(part.slice(idx + 1).trim());
+    if (idx > -1) {
+      const value = part.slice(idx + 1).trim();
+      try {
+        out[part.slice(0, idx).trim()] = decodeURIComponent(value);
+      } catch {
+        out[part.slice(0, idx).trim()] = value;
+      }
+    }
   }
   return out;
 }
@@ -223,7 +230,7 @@ function publicUser(u) {
 }
 
 function currentUser(req) {
-  const token = parseCookies(req).sid;
+  const token = parseCookies(req).sid || bearerToken(req);
   if (!token) return null;
   const session = q.sessionByToken.get(token);
   if (!session) return null;
@@ -234,6 +241,12 @@ function currentUser(req) {
   return q.userById.get(session.user_id) || null;
 }
 
+function bearerToken(req) {
+  const header = req.headers.authorization || "";
+  const m = header.match(/^Bearer\s+([a-f0-9]{16,128})$/i);
+  return m ? m[1] : "";
+}
+
 function createSession(res, userId) {
   const token = crypto.randomBytes(32).toString("hex");
   const expires = Date.now() + SESSION_MS;
@@ -242,10 +255,11 @@ function createSession(res, userId) {
     "Set-Cookie",
     `sid=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${SESSION_MS / 1000}`
   );
+  return token;
 }
 
 function clearSession(req, res) {
-  const token = parseCookies(req).sid;
+  const token = parseCookies(req).sid || bearerToken(req);
   if (token) q.deleteSession.run(token);
   res.setHeader("Set-Cookie", "sid=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0");
 }
@@ -388,8 +402,8 @@ async function handleApi(req, res, pathname) {
     const hash = hashPassword(password, salt);
     const info = q.insertUser.run(email, name, salt, hash, Date.now());
     const created = q.userById.get(info.lastInsertRowid);
-    createSession(res, created.id);
-    return json(res, 200, { user: publicUser(created) });
+    const token = createSession(res, created.id);
+    return json(res, 200, { user: publicUser(created), token });
   }
 
   if (pathname === "/api/auth/login" && method === "POST") {
@@ -400,8 +414,8 @@ async function handleApi(req, res, pathname) {
       return json(res, 401, { error: "邮箱或密码不对" });
     }
     q.deleteExpiredSessions.run(Date.now());
-    createSession(res, u.id);
-    return json(res, 200, { user: publicUser(u) });
+    const token = createSession(res, u.id);
+    return json(res, 200, { user: publicUser(u), token });
   }
 
   if (pathname === "/api/auth/logout" && method === "POST") {

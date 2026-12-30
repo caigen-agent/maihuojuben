@@ -168,8 +168,14 @@ async function getBody(env, url, s) {
   return pack[s.id] == null ? null : pack[s.id];
 }
 
+function bearerToken(request) {
+  const header = request.headers.get("Authorization") || "";
+  const m = header.match(/^Bearer\s+([a-f0-9]{16,128})$/i);
+  return m ? m[1] : "";
+}
+
 async function currentUser(request, env) {
-  const token = parseCookies(request).sid;
+  const token = parseCookies(request).sid || bearerToken(request);
   if (!token) return null;
   return (
     (await env.DB.prepare(
@@ -285,7 +291,7 @@ async function handleApi(request, env, url) {
       .bind(token, userId, created + SESSION_MS)
       .run();
     return json(
-      { user: { id: userId, email, nickname: name, createdAt: created } },
+      { user: { id: userId, email, nickname: name, createdAt: created }, token },
       200,
       { "Set-Cookie": setCookie("sid", token, SESSION_MS / 1000) }
     );
@@ -305,13 +311,13 @@ async function handleApi(request, env, url) {
     )
       .bind(token, u.id, Date.now() + SESSION_MS)
       .run();
-    return json({ user: publicUser(u) }, 200, {
+    return json({ user: publicUser(u), token }, 200, {
       "Set-Cookie": setCookie("sid", token, SESSION_MS / 1000),
     });
   }
 
   if (pathname === "/api/auth/logout" && method === "POST") {
-    const token = parseCookies(request).sid;
+    const token = parseCookies(request).sid || bearerToken(request);
     if (token) {
       await env.DB.prepare("DELETE FROM sessions WHERE token = ?").bind(token).run();
     }

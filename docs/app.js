@@ -24,6 +24,30 @@
   const toastEl = document.getElementById("toast");
   let toastTimer;
 
+  /* ---------- 登录态存取 ---------- */
+  const TOKEN_KEY = "mhj_token";
+  let memoryToken = "";
+  function readToken() {
+    try { return localStorage.getItem(TOKEN_KEY) || memoryToken; } catch { return memoryToken; }
+  }
+  function writeToken(token) {
+    memoryToken = token;
+    try { localStorage.setItem(TOKEN_KEY, token); } catch {}
+  }
+  function clearToken() {
+    memoryToken = "";
+    try { localStorage.removeItem(TOKEN_KEY); } catch {}
+  }
+  function storageWorks() {
+    try {
+      localStorage.setItem("__mhj_probe", "1");
+      localStorage.removeItem("__mhj_probe");
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
   /* ---------- 基础工具 ---------- */
   async function api(path, opts = {}) {
     const init = { method: opts.method || "GET", headers: {} };
@@ -31,7 +55,14 @@
       init.headers["Content-Type"] = "application/json";
       init.body = JSON.stringify(opts.body);
     }
-    const res = await fetch(path, init);
+    const token = readToken();
+    if (token) init.headers.Authorization = `Bearer ${token}`;
+    let res;
+    try {
+      res = await fetch(path, init);
+    } catch {
+      throw new Error("网络连接失败，请检查网络后重试");
+    }
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
       const err = new Error(data.error || "请求失败");
@@ -1175,6 +1206,12 @@
   const isNarrow = () => window.matchMedia("(max-width: 760px)").matches;
 
   function openAuth(mode = "login") {
+    const blockedNote = storageWorks()
+      ? ""
+      : "当前浏览器不允许保存数据，注册的账号只在这次浏览有效，关闭页面后需要重新登录。";
+    const foot = localDemo
+      ? blockedNote || "首次使用请在此注册，请勿复用正式站密码。"
+      : "请用能收信的常用邮箱注册，密码至少 6 位。";
     modalRoot.innerHTML = `
       <div class="modal-mask" data-close-mask>
         <div class="modal" role="dialog" aria-modal="true" aria-label="登录或注册">
@@ -1186,7 +1223,7 @@
             <button class="tab ${mode === "register" ? "active" : ""}" data-action="switch-tab" data-tab="register">注册</button>
           </div>
           <div id="auth-body">${authFormHTML(mode)}</div>
-          <p class="auth-foot">${localDemo ? "首次使用请在此注册，请勿复用正式站密码。" : "请用能收信的常用邮箱注册，密码至少 6 位。"}</p>
+          <p class="auth-foot">${foot}</p>
         </div>
       </div>`;
     const firstName = modalRoot.querySelector("input");
@@ -1200,6 +1237,8 @@
   function switchTab(mode) {
     const body = document.getElementById("auth-body");
     if (body) body.innerHTML = authFormHTML(mode);
+    const title = modalRoot.querySelector(".modal-title");
+    if (title) title.textContent = mode === "register" ? "注册账号" : "欢迎回来";
     modalRoot.querySelectorAll(".tab").forEach((t) => {
       t.classList.toggle("active", t.dataset.tab === mode);
     });
@@ -1222,9 +1261,14 @@
     try {
       const data = await api(`/api/auth/${mode}`, { method: "POST", body: payload });
       state.user = data.user;
+      if (data.token) writeToken(data.token);
       closeModal();
       renderHeader();
-      toast(mode === "register" ? "注册成功，剧本都解锁了" : "登录成功");
+      if (localDemo && !storageWorks()) {
+        toast("已登录，但当前浏览器不允许保存数据，关闭页面后需要重新登录");
+      } else {
+        toast(mode === "register" ? "注册成功，剧本都解锁了" : "登录成功");
+      }
       if (state.pending) {
         const target = state.pending;
         state.pending = null;
@@ -1440,6 +1484,7 @@
       try {
         await api("/api/auth/logout", { method: "POST" });
       } catch {}
+      clearToken();
       state.user = null;
       state.scripts = null;
       state.detail = null;

@@ -74,16 +74,33 @@
     });
   }
 
+  const memStore = {};
+  function rawGet(key) {
+    try {
+      const v = localStorage.getItem(key);
+      if (v !== null) return v;
+    } catch {}
+    return key in memStore ? memStore[key] : null;
+  }
+  function rawSet(key, value) {
+    memStore[key] = value;
+    try { localStorage.setItem(key, value); } catch {}
+  }
+  function rawRemove(key) {
+    delete memStore[key];
+    try { localStorage.removeItem(key); } catch {}
+  }
+
   function read(key, fallback) {
     try {
-      const raw = localStorage.getItem(key);
+      const raw = rawGet(key);
       return raw ? JSON.parse(raw) : fallback;
     } catch {
       return fallback;
     }
   }
   function write(key, value) {
-    localStorage.setItem(key, JSON.stringify(value));
+    rawSet(key, JSON.stringify(value));
   }
   function users() {
     return read("mhj_users", []);
@@ -100,7 +117,7 @@
     return list.map((s) => ({ ...s, copies: counts.get(s.id) || 0 }));
   }
   function sessionEmail() {
-    try { return localStorage.getItem("mhj_session") || ""; } catch { return ""; }
+    return rawGet("mhj_session") || "";
   }
   function currentUser() {
     const email = sessionEmail();
@@ -111,8 +128,12 @@
   }
   async function hash(text) {
     if (!window.crypto || !window.crypto.subtle) return "plain:" + text;
-    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
-    return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+    try {
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+      return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+    } catch {
+      return "plain:" + text;
+    }
   }
   function json(status, payload) {
     return new Response(JSON.stringify(payload), {
@@ -150,13 +171,6 @@
       throw new Error("网络不可用");
     }
     const method = (init.method || "GET").toUpperCase();
-    if (pathname === "/api/auth/register" || pathname === "/api/auth/login") {
-      try {
-        localStorage.getItem("mhj_session");
-      } catch {
-        return json(400, { error: "当前浏览器禁用了本地存储，请在系统浏览器中打开并允许存储。" });
-      }
-    }
     const user = currentUser();
 
     if (pathname === "/api/auth/register" && method === "POST") {
@@ -180,7 +194,7 @@
       };
       list.push(record);
       write("mhj_users", list);
-      localStorage.setItem("mhj_session", email);
+      rawSet("mhj_session", email);
       return json(200, { user: publicUser(record) });
     }
 
@@ -191,12 +205,12 @@
       if (!record) return json(401, { error: "邮箱或密码不对" });
       const digest = await hash(record.salt + String(body.password || ""));
       if (digest !== record.hash) return json(401, { error: "邮箱或密码不对" });
-      localStorage.setItem("mhj_session", email);
+      rawSet("mhj_session", email);
       return json(200, { user: publicUser(record) });
     }
 
     if (pathname === "/api/auth/logout" && method === "POST") {
-      localStorage.removeItem("mhj_session");
+      rawRemove("mhj_session");
       return json(200, { ok: true });
     }
 
