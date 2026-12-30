@@ -4,8 +4,15 @@ const loginView = $("login-view");
 const dashView = $("dash-view");
 const logoutBtn = $("logout");
 const loginForm = $("login-form");
-const tokenInput = $("token");
+const usernameInput = $("username");
+const passwordInput = $("password");
 const loginErr = $("login-err");
+const accountForm = $("account-form");
+const curPassInput = $("cur-pass");
+const newUserInput = $("new-user");
+const newPassInput = $("new-pass");
+const newPass2Input = $("new-pass2");
+const accountMsg = $("account-msg");
 const usersBody = $("users");
 const usersEmpty = $("users-empty");
 const searchInput = $("search");
@@ -59,22 +66,28 @@ function showLogin(message) {
   logoutBtn.hidden = true;
   closeDrawer();
   loginErr.textContent = message || "";
-  tokenInput.focus();
+  passwordInput.value = "";
+  if (!usernameInput.value.trim()) usernameInput.focus();
+  else passwordInput.focus();
 }
 
-function showDash() {
+function showDash(username) {
   loginView.hidden = true;
   dashView.hidden = false;
   logoutBtn.hidden = false;
   loginErr.textContent = "";
-  tokenInput.value = "";
+  passwordInput.value = "";
+  $("account-name").textContent = username ? `当前账号：${username}` : "";
+  newUserInput.value = username || "";
+  accountMsg.textContent = "";
+  accountMsg.className = "form-msg";
   loadStats();
   loadUsers("");
 }
 
 async function loadStats() {
   const { res, data } = await api("/api/admin/stats");
-  if (res.status === 401) return showLogin("登录已过期，请重新输入口令。");
+  if (res.status === 401) return showLogin("登录已过期，请重新登录。");
   if (!res.ok) return;
 
   const t = data.totals;
@@ -197,7 +210,7 @@ function renderTop(items) {
 async function loadUsers(keyword) {
   const query = keyword ? `?q=${encodeURIComponent(keyword)}` : "";
   const { res, data } = await api(`/api/admin/users${query}`);
-  if (res.status === 401) return showLogin("登录已过期，请重新输入口令。");
+  if (res.status === 401) return showLogin("登录已过期，请重新登录。");
   if (!res.ok) return;
   lastUsers = data.users || [];
   userCount.textContent = `共 ${fmtNum(lastUsers.length)} 位`;
@@ -249,7 +262,7 @@ function renderUsers(users) {
 
 async function openUser(id) {
   const { res, data } = await api(`/api/admin/users/${id}`);
-  if (res.status === 401) return showLogin("登录已过期，请重新输入口令。");
+  if (res.status === 401) return showLogin("登录已过期，请重新登录。");
   if (!res.ok) return;
 
   const u = data.user;
@@ -301,14 +314,50 @@ loginForm.addEventListener("submit", async (e) => {
   const { res, data } = await api("/api/admin/login", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ token: tokenInput.value.trim() }),
+    body: JSON.stringify({
+      username: usernameInput.value.trim(),
+      password: passwordInput.value,
+    }),
   });
   btn.disabled = false;
   if (!res.ok) {
     loginErr.textContent = data.error || "登录失败，稍后再试。";
     return;
   }
-  showDash();
+  showDash(data.username);
+});
+
+accountForm.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  accountMsg.textContent = "";
+  accountMsg.className = "form-msg";
+  const btn = accountForm.querySelector("button");
+  btn.disabled = true;
+  const { res, data } = await api("/api/admin/credentials", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      currentPassword: curPassInput.value,
+      username: newUserInput.value.trim(),
+      password: newPassInput.value,
+      confirmPassword: newPass2Input.value,
+    }),
+  });
+  btn.disabled = false;
+  if (res.status === 401 && data.error === "请先登录后台") {
+    return showLogin("登录已过期，请重新登录。");
+  }
+  if (!res.ok) {
+    accountMsg.textContent = data.error || "修改失败，稍后再试。";
+    accountMsg.classList.add("err");
+    return;
+  }
+  accountMsg.textContent = "已保存，下次请用新账号和密码登录。";
+  accountMsg.classList.add("ok");
+  $("account-name").textContent = `当前账号：${data.username}`;
+  curPassInput.value = "";
+  newPassInput.value = "";
+  newPass2Input.value = "";
 });
 
 logoutBtn.addEventListener("click", async () => {
@@ -329,6 +378,6 @@ document.addEventListener("keydown", (e) => {
 
 (async function boot() {
   const { res, data } = await api("/api/admin/session");
-  if (res.ok && data.authed) showDash();
+  if (res.ok && data.authed) showDash(data.username);
   else showLogin("");
 })();

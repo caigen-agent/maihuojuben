@@ -1,8 +1,8 @@
-// 生成 docs/：把前端与 10000 条剧本打包成可直接放 GitHub Pages 的静态站点。
-// 正文按行业拆成 20 个懒加载文件，打开某条剧本时只加载它所在的行业。
+// 生成 docs/：把前端与全部剧本打包成可直接放 GitHub Pages 的静态站点。
+// 正文按行业拆成懒加载分片，打开某条剧本时只加载它所在的行业。
 const fs = require("node:fs");
 const path = require("node:path");
-const { industries, formulas, scripts, featured } = require("../data/library");
+const { industries, formulas, scripts, featured, search } = require("../data/library");
 
 const root = path.join(__dirname, "..");
 const out = path.join(root, "docs");
@@ -26,6 +26,7 @@ const payload = {
     industries,
     formulas,
     total: scripts.length,
+    search,
     featured: featured.map(meta),
   },
   scripts: scripts.map(meta),

@@ -1,14 +1,38 @@
-// 10,000 条剧本：20 个行业 × 500 条。每行业把桥段均摊使用，每个桥段最多出现 3 次。
+// 每行业 600 条剧本，桥段均摊使用。货品 = 行业基础款 + 三轮补充的高频电商款。
 const indA = require("./ind-a");
 const indB = require("./ind-b");
-const profiles = require("./profiles");
+const indC = require("./ind-c");
+const indD = require("./ind-d");
+const indE = require("./ind-e");
+const baseProfiles = require("./profiles");
+const profiles = { ...baseProfiles, ...indE.profiles };
 const { formulas } = require("./formulas");
 const { frames } = require("./frames");
+const serviceExclude = new Set(require("./frames-service-exclude"));
+const { groups } = require("./keywords");
 
-const industries = [...indA, ...indB].map((ind, i) => ({
+const newIndustryKeys = new Set(indE.industries.map((ind) => ind.key));
+const serviceFrames = frames.filter((f) => !serviceExclude.has(f.id));
+
+const industries = [...indA, ...indB, ...indE.industries].map((ind, i) => ({
   ...ind,
+  products: [
+    ...ind.products,
+    ...((indC.products[ind.key]) || []),
+    ...((indD.products[ind.key]) || [])
+  ],
   index: String(i + 1).padStart(2, "0")
 }));
+
+const aliasesByIndustry = Object.create(null);
+for (const ind of industries) {
+  const merged = [
+    ...((indC.aliases[ind.key]) || []),
+    ...((indD.aliases[ind.key]) || []),
+    ...((indE.aliases[ind.key]) || [])
+  ];
+  aliasesByIndustry[ind.key] = [...new Set(merged)];
+}
 
 const formulaByNo = new Map(formulas.map((f) => [f.no, f]));
 
@@ -32,7 +56,7 @@ function countWords(rows) {
   return Math.max(5, Math.round(n / 5) * 5);
 }
 
-const PER_INDUSTRY = 500;
+const PER_INDUSTRY = 600;
 
 const usedTitles = new Set();
 
@@ -101,7 +125,8 @@ const scripts = [];
 const byIndustry = {};
 
 for (const ind of industries) {
-  const ordered = [...frames].sort(
+  const pool = newIndustryKeys.has(ind.key) ? serviceFrames : frames;
+  const ordered = [...pool].sort(
     (a, b) => hash(`${ind.key}:${a.id}`) - hash(`${ind.key}:${b.id}`)
   );
   const base = Math.floor(PER_INDUSTRY / ordered.length);
@@ -129,7 +154,8 @@ const industryMeta = industries.map((ind) => ({
   key: ind.key,
   index: ind.index,
   name: ind.name,
-  count: byIndustry[ind.key].length
+  count: byIndustry[ind.key].length,
+  aliases: aliasesByIndustry[ind.key] || []
 }));
 
 const formulaMeta = formulas.map(({ no, name, line, duration, tagline }) => ({
@@ -145,11 +171,26 @@ const featured = industries.slice(0, 8).map((ind, i) => {
   return list[(i * 7 + 3) % list.length];
 });
 
+// 搜索用：货品的通俗叫法、行业的同义叫法、同类词组。都只发一份。
+const productKeywords = Object.create(null);
+const aliasByIndustry = Object.create(null);
+for (const ind of industries) {
+  aliasByIndustry[ind.key] = aliasesByIndustry[ind.key] || [];
+  for (const p of ind.products) {
+    if (p.k && p.k.length) productKeywords[p.n] = p.k;
+  }
+}
+
 module.exports = {
   industries: industryMeta,
   formulas: formulaMeta,
   scripts,
   byIndustry,
   scriptById,
-  featured
+  featured,
+  search: {
+    groups,
+    products: productKeywords,
+    aliases: aliasByIndustry
+  }
 };

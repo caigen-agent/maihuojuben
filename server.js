@@ -4,7 +4,7 @@ const path = require("node:path");
 const crypto = require("node:crypto");
 const dns = require("node:dns").promises;
 const { DatabaseSync } = require("node:sqlite");
-const { industries, formulas, scripts, scriptById, featured } = require("./data/library");
+const { industries, formulas, scripts, scriptById, featured, search } = require("./data/library");
 
 const PORT = Number(process.env.PORT || 4399);
 const ROOT = __dirname;
@@ -13,11 +13,11 @@ const DATA_DIR = path.join(ROOT, "data");
 const DB_PATH = path.join(DATA_DIR, "app.db");
 const SESSION_MS = 30 * 24 * 60 * 60 * 1000;
 const ADMIN_SESSION_MS = 12 * 60 * 60 * 1000;
-const ADMIN_TOKEN_FILE = path.join(DATA_DIR, "admin-token.txt");
-const ADMIN_TOKEN =
-  process.env.ADMIN_TOKEN ||
-  (fs.existsSync(ADMIN_TOKEN_FILE) ? fs.readFileSync(ADMIN_TOKEN_FILE, "utf8").trim() : "") ||
-  crypto.randomBytes(9).toString("base64url");
+const DEFAULT_ADMIN_USERNAME = "admin";
+const DEFAULT_ADMIN_PASSWORD = "maihuo2026";
+const ADMIN_USERNAME_MIN = 3;
+const ADMIN_USERNAME_MAX = 24;
+const ADMIN_PASSWORD_MIN = 6;
 const adminSessions = new Map();
 const adminLoginFails = new Map();
 
@@ -47,6 +47,13 @@ db.exec(`
     user_id INTEGER NOT NULL,
     script_id TEXT NOT NULL,
     created_at INTEGER NOT NULL
+  );
+  CREATE TABLE IF NOT EXISTS admin_user (
+    id INTEGER PRIMARY KEY CHECK (id = 1),
+    username TEXT NOT NULL,
+    salt TEXT NOT NULL,
+    pass_hash TEXT NOT NULL,
+    updated_at INTEGER NOT NULL
   );
 `);
 
@@ -110,6 +117,13 @@ const q = {
   adminTopScripts: db.prepare(
     "SELECT script_id, COUNT(*) AS n FROM copies GROUP BY script_id ORDER BY n DESC LIMIT 10"
   ),
+  adminUser: db.prepare("SELECT * FROM admin_user WHERE id = 1"),
+  insertAdminUser: db.prepare(
+    "INSERT INTO admin_user (id, username, salt, pass_hash, updated_at) VALUES (1, ?, ?, ?, ?)"
+  ),
+  updateAdminUser: db.prepare(
+    "UPDATE admin_user SET username = ?, salt = ?, pass_hash = ?, updated_at = ? WHERE id = 1"
+  ),
 };
 
 function copyCountMap() {
@@ -119,6 +133,20 @@ function copyCountMap() {
 function hashPassword(password, salt) {
   return crypto.scryptSync(password, salt, 64).toString("hex");
 }
+
+function ensureAdminUser() {
+  if (q.adminUser.get()) return false;
+  const salt = crypto.randomBytes(16).toString("hex");
+  q.insertAdminUser.run(
+    DEFAULT_ADMIN_USERNAME,
+    salt,
+    hashPassword(DEFAULT_ADMIN_PASSWORD, salt),
+    Date.now()
+  );
+  return true;
+}
+
+const adminSeeded = ensureAdminUser();
 
 async function checkEmailDomain(email) {
   const domain = String(email).split("@").pop().toLowerCase();
@@ -222,10 +250,6 @@ function clearSession(req, res) {
   res.setHeader("Set-Cookie", "sid=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0");
 }
 
-function sha256(text) {
-  return crypto.createHash("sha256").update(String(text)).digest("hex");
-}
-
 function adminAuthed(req) {
   const token = parseCookies(req).asid;
   if (!token) return false;
@@ -238,8 +262,9 @@ function adminAuthed(req) {
   return true;
 }
 
-function createAdminSession(req, res) {
+function createAdminSession(req, res, clear = false) {
   const now = Date.now();
+  if (clear) adminSessions.clear();
   for (const [token, expires] of adminSessions) {
     if (expires < now) adminSessions.delete(token);
   }
@@ -397,19 +422,27 @@ async function handleApi(req, res, pathname) {
         return json(res, 429, { error: "尝试次数过多，10 分钟后再试" });
       }
       const recent = fail && now - fail.last < 10 * 60 * 1000 ? fail : null;
-      const { token } = await readBody(req);
-      if (!safeEqual(sha256(token || ""), sha256(ADMIN_TOKEN))) {
+      const body = await readBody(req);
+      const admin = q.adminUser.get();
+      const username = String(body.username || "").trim();
+      const password = String(body.password || "");
+      const passHash = admin ? hashPassword(password, admin.salt) : "";
+      const good =
+        Boolean(admin) &&
+        safeEqual(username, admin.username) &&
+        safeEqual(passHash, admin.pass_hash);
+      if (!good) {
         const count = (recent ? recent.count : 0) + 1;
         adminLoginFails.set(ip, {
           count,
           last: now,
           until: count >= 8 ? now + 10 * 60 * 1000 : 0,
         });
-        return json(res, 401, { error: "口令不对" });
+        return json(res, 401, { error: "账号或密码不对" });
       }
       adminLoginFails.delete(ip);
       createAdminSession(req, res);
-      return json(res, 200, { ok: true });
+      return json(res, 200, { ok: true, username: admin.username });
     }
 
     if (pathname === "/api/admin/logout" && method === "POST") {
@@ -418,10 +451,54 @@ async function handleApi(req, res, pathname) {
     }
 
     if (pathname === "/api/admin/session" && method === "GET") {
-      return json(res, 200, { authed: adminAuthed(req) });
+      const authed = adminAuthed(req);
+      const admin = q.adminUser.get();
+      return json(res, 200, {
+        authed,
+        username: authed && admin ? admin.username : null,
+      });
     }
 
     if (!adminAuthed(req)) return json(res, 401, { error: "请先登录后台" });
+
+    if (pathname === "/api/admin/credentials" && method === "POST") {
+      const body = await readBody(req);
+      const admin = q.adminUser.get();
+      const currentPassword = String(body.currentPassword || "");
+      if (
+        !admin ||
+        !safeEqual(hashPassword(currentPassword, admin.salt), admin.pass_hash)
+      ) {
+        return json(res, 401, { error: "当前密码不对" });
+      }
+      const username = String(body.username || "").trim();
+      const password = String(body.password || "");
+      const confirmPassword = String(body.confirmPassword || "");
+      if (
+        username.length < ADMIN_USERNAME_MIN ||
+        username.length > ADMIN_USERNAME_MAX ||
+        /\s/.test(username)
+      ) {
+        return json(res, 400, {
+          error: `账号 ${ADMIN_USERNAME_MIN}–${ADMIN_USERNAME_MAX} 个字，不能有空格`,
+        });
+      }
+      if (password.length < ADMIN_PASSWORD_MIN) {
+        return json(res, 400, { error: `新密码至少 ${ADMIN_PASSWORD_MIN} 位` });
+      }
+      if (password !== confirmPassword) {
+        return json(res, 400, { error: "两次输入的新密码不一致" });
+      }
+      const salt = crypto.randomBytes(16).toString("hex");
+      q.updateAdminUser.run(
+        username,
+        salt,
+        hashPassword(password, salt),
+        Date.now()
+      );
+      createAdminSession(req, res, true);
+      return json(res, 200, { ok: true, username });
+    }
 
     if (pathname === "/api/admin/stats" && method === "GET") {
       const startToday = new Date();
@@ -496,6 +573,7 @@ async function handleApi(req, res, pathname) {
       industries,
       formulas,
       total: scripts.length,
+      search,
       featured: featured.map((s) => ({ ...meta(s), copies: counts.get(s.id) || 0 })),
     });
   }
@@ -573,8 +651,10 @@ const server = http.createServer(async (req, res) => {
 
 server.listen(PORT, () => {
   console.log(`卖货剧本已启动：http://localhost:${PORT}（${scripts.length} 条剧本）`);
-  console.log(`运营后台：http://localhost:${PORT}/admin`);
-  if (!process.env.ADMIN_TOKEN) {
-    console.log(`本次管理口令：${ADMIN_TOKEN}`);
+  console.log(`运营后台：http://localhost:${PORT}/admin（默认账号 ${DEFAULT_ADMIN_USERNAME}）`);
+  if (adminSeeded) {
+    console.log(
+      `已创建默认后台账号：${DEFAULT_ADMIN_USERNAME} / ${DEFAULT_ADMIN_PASSWORD}，登录后请修改`
+    );
   }
 });

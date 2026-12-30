@@ -2,6 +2,11 @@ const SESSION_MS = 30 * 24 * 60 * 60 * 1000;
 const ADMIN_SESSION_MS = 12 * 60 * 60 * 1000;
 const PBKDF2_ITERATIONS = 50000;
 const TZ_OFFSET = 8 * 60 * 60 * 1000;
+const DEFAULT_ADMIN_USERNAME = "admin";
+const DEFAULT_ADMIN_PASSWORD = "maihuo2026";
+const ADMIN_USERNAME_MIN = 3;
+const ADMIN_USERNAME_MAX = 24;
+const ADMIN_PASSWORD_MIN = 6;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const BLOCKED_DOMAINS = new Set([
@@ -76,10 +81,6 @@ function safeEqual(a, b) {
   return diff === 0;
 }
 
-async function sha256Hex(text) {
-  return toHex(await crypto.subtle.digest("SHA-256", encoder.encode(String(text))));
-}
-
 async function hashPassword(password, salt) {
   const key = await crypto.subtle.importKey(
     "raw",
@@ -94,6 +95,20 @@ async function hashPassword(password, salt) {
     256
   );
   return toHex(bits);
+}
+
+async function ensureAdminUser(env) {
+  let row = await env.DB.prepare("SELECT * FROM admin_user WHERE id = 1").first();
+  if (row) return row;
+  const salt = randomHex(16);
+  const passHash = await hashPassword(DEFAULT_ADMIN_PASSWORD, salt);
+  await env.DB.prepare(
+    "INSERT OR IGNORE INTO admin_user (id, username, salt, pass_hash, updated_at) VALUES (1, ?, ?, ?, ?)"
+  )
+    .bind(DEFAULT_ADMIN_USERNAME, salt, passHash, Date.now())
+    .run();
+  row = await env.DB.prepare("SELECT * FROM admin_user WHERE id = 1").first();
+  return row;
 }
 
 async function checkEmailDomain(email) {
@@ -137,16 +152,20 @@ async function getMeta(env, url) {
   return payload;
 }
 
-async function getBody(env, url, id) {
-  if (bodyCache.has(id)) return bodyCache.get(id);
-  const res = await env.ASSETS.fetch(
-    new Request(new URL(`/script-bodies/${id}.txt`, url.origin))
-  );
-  if (!res.ok) return null;
-  const text = await res.text();
-  bodyCache.set(id, text);
-  if (bodyCache.size > 200) bodyCache.delete(bodyCache.keys().next().value);
-  return text;
+// 正文按行业打成一个包，一次取一整个行业，缓存也按行业算。
+async function getBody(env, url, s) {
+  const key = s.industryKey;
+  let pack = bodyCache.get(key);
+  if (!pack) {
+    const res = await env.ASSETS.fetch(
+      new Request(new URL(`/script-bodies/${key}.json`, url.origin))
+    );
+    if (!res.ok) return null;
+    pack = await res.json();
+    bodyCache.set(key, pack);
+    if (bodyCache.size > 20) bodyCache.delete(bodyCache.keys().next().value);
+  }
+  return pack[s.id] == null ? null : pack[s.id];
 }
 
 async function currentUser(request, env) {
@@ -305,7 +324,6 @@ async function handleApi(request, env, url) {
 
   if (pathname.startsWith("/api/admin/")) {
     if (pathname === "/api/admin/login" && method === "POST") {
-      if (!env.ADMIN_TOKEN) return json({ error: "后台口令还没配置" }, 500);
       const ip = request.headers.get("CF-Connecting-IP") || "unknown";
       const now = Date.now();
       const fail = await env.DB.prepare("SELECT * FROM admin_attempts WHERE ip = ?")
@@ -316,7 +334,13 @@ async function handleApi(request, env, url) {
       }
       const recent = fail && now - fail.last < 10 * 60 * 1000 ? fail : null;
       const body = await readBody(request);
-      const good = safeEqual(await sha256Hex(body.token || ""), await sha256Hex(env.ADMIN_TOKEN || ""));
+      const admin = await ensureAdminUser(env);
+      if (!admin) return json({ error: "后台账号还没初始化" }, 500);
+      const username = String(body.username || "").trim();
+      const password = String(body.password || "");
+      const passHash = await hashPassword(password, admin.salt);
+      const good =
+        safeEqual(username, admin.username) && safeEqual(passHash, admin.pass_hash);
       if (!good) {
         const count = (recent ? recent.count : 0) + 1;
         const until = count >= 8 ? now + 10 * 60 * 1000 : 0;
@@ -325,7 +349,7 @@ async function handleApi(request, env, url) {
         )
           .bind(ip, count, now, until)
           .run();
-        return json({ error: "口令不对" }, 401);
+        return json({ error: "账号或密码不对" }, 401);
       }
       await env.DB.prepare("DELETE FROM admin_attempts WHERE ip = ?").bind(ip).run();
       await env.DB.prepare("DELETE FROM admin_sessions WHERE expires_at < ?").bind(now).run();
@@ -335,7 +359,7 @@ async function handleApi(request, env, url) {
       )
         .bind(token, now + ADMIN_SESSION_MS)
         .run();
-      return json({ ok: true }, 200, {
+      return json({ ok: true, username: admin.username }, 200, {
         "Set-Cookie": setCookie("asid", token, ADMIN_SESSION_MS / 1000),
       });
     }
@@ -349,11 +373,66 @@ async function handleApi(request, env, url) {
     }
 
     if (pathname === "/api/admin/session" && method === "GET") {
-      return json({ authed: await adminAuthed(request, env) });
+      const authed = await adminAuthed(request, env);
+      let username = null;
+      if (authed) {
+        const admin = await ensureAdminUser(env);
+        username = admin ? admin.username : null;
+      }
+      return json({ authed, username });
     }
 
     if (!(await adminAuthed(request, env))) {
       return json({ error: "请先登录后台" }, 401);
+    }
+
+    if (pathname === "/api/admin/credentials" && method === "POST") {
+      const body = await readBody(request);
+      const admin = await ensureAdminUser(env);
+      if (!admin) return json({ error: "后台账号还没初始化" }, 500);
+      const currentHash = await hashPassword(
+        String(body.currentPassword || ""),
+        admin.salt
+      );
+      if (!safeEqual(currentHash, admin.pass_hash)) {
+        return json({ error: "当前密码不对" }, 401);
+      }
+      const username = String(body.username || "").trim();
+      const password = String(body.password || "");
+      const confirmPassword = String(body.confirmPassword || "");
+      if (
+        username.length < ADMIN_USERNAME_MIN ||
+        username.length > ADMIN_USERNAME_MAX ||
+        /\s/.test(username)
+      ) {
+        return json(
+          { error: `账号 ${ADMIN_USERNAME_MIN}–${ADMIN_USERNAME_MAX} 个字，不能有空格` },
+          400
+        );
+      }
+      if (password.length < ADMIN_PASSWORD_MIN) {
+        return json({ error: `新密码至少 ${ADMIN_PASSWORD_MIN} 位` }, 400);
+      }
+      if (password !== confirmPassword) {
+        return json({ error: "两次输入的新密码不一致" }, 400);
+      }
+      const salt = randomHex(16);
+      const passHash = await hashPassword(password, salt);
+      await env.DB.prepare(
+        "UPDATE admin_user SET username = ?, salt = ?, pass_hash = ?, updated_at = ? WHERE id = 1"
+      )
+        .bind(username, salt, passHash, Date.now())
+        .run();
+      await env.DB.prepare("DELETE FROM admin_sessions").run();
+      const token = randomHex(32);
+      await env.DB.prepare(
+        "INSERT INTO admin_sessions (token, expires_at) VALUES (?, ?)"
+      )
+        .bind(token, Date.now() + ADMIN_SESSION_MS)
+        .run();
+      return json({ ok: true, username }, 200, {
+        "Set-Cookie": setCookie("asid", token, ADMIN_SESSION_MS / 1000),
+      });
     }
 
     if (pathname === "/api/admin/stats" && method === "GET") {
@@ -466,6 +545,7 @@ async function handleApi(request, env, url) {
       industries: meta.catalog.industries,
       formulas: meta.catalog.formulas,
       total: meta.catalog.total,
+      search: meta.catalog.search,
       featured: meta.catalog.featured.map((s) => scriptMeta(s, counts.get(s.id))),
     });
   }
@@ -483,7 +563,7 @@ async function handleApi(request, env, url) {
     const meta = await getMeta(env, url);
     const s = meta.byId.get(decodeURIComponent(one[1]));
     if (!s) return json({ error: "没有这条剧本" }, 404);
-    const body = await getBody(env, url, s.id);
+    const body = await getBody(env, url, s);
     if (body == null) return json({ error: "没有这条剧本" }, 404);
     const count = await env.DB.prepare("SELECT COUNT(*) AS n FROM copies WHERE script_id = ?")
       .bind(s.id)
@@ -504,7 +584,7 @@ async function handleApi(request, env, url) {
     const count = await env.DB.prepare("SELECT COUNT(*) AS n FROM copies WHERE script_id = ?")
       .bind(s.id)
       .first();
-    const body = await getBody(env, url, s.id);
+    const body = await getBody(env, url, s);
     return json({ title: s.title, body, copies: count.n });
   }
 

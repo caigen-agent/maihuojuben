@@ -1,7 +1,6 @@
 data/app.db
 data/app.db-shm
 data/app.db-wal
-data/admin-token.txt
 node_modules/
 .DS_Store
 .wrangler/

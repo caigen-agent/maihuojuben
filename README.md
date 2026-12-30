@@ -1,10 +1,11 @@
 # 卖货剧本
 
-10000 条按行业写好的短视频卖货剧本。登录后按行业挑一条，把【】里的关键词换成自己的产品、顾客和场景，整段复制给任意 AI 视频工具，就能开拍。
+按行业写好的短视频卖货剧本。登录后按行业挑一条，把关键词换成自己的产品、顾客和场景，整段复制给任意 AI 视频工具，就能开拍。剧本库一直在加，站上不标总数。
 
 ## 特点
 
-- **10000 条剧本**：20 个行业，每个行业 500 条。
+- **20 个行业 · 每个行业 32 个高频货品**：美妆护肤到办公用品，货品按电商平台常被搜的商品取材，含保健品、丝袜、AI 课程这类高频搜索品。
+- **同类词模糊搜索**：搜「保健品」出健康养生的剧本，搜「丝袜」出连裤袜和光腿神器，搜「AI 课程」出教育培训。不要求一字不差，同类的货都能当参照。
 - **500 个爆款桥段**：每个桥段有自己的场景、人物关系和反转，同一行业里每个桥段只用一次。
 - **9 个创意公式**：选题找麻烦、元素重组、黄金一秒、预期与反转、身份错位、产品接住摩擦、夸人式发言、收口动作、嫁接法。
 - **免费使用**：注册登录后全部剧本可读、可复制，没有会员和充值。
@@ -23,17 +24,13 @@ node server.js
 
 ## 运营后台
 
-后台在 <http://localhost:4399/admin>，用管理口令登录。口令通过环境变量设置：
+后台在 <http://localhost:4399/admin>，用管理员账号登录。默认账号 `admin`，默认密码 `maihuo2026`。第一次登录后，在页面底部「登录账号」里改掉默认账号和密码。
 
-```bash
-ADMIN_TOKEN=你的口令 node server.js
-```
-
-没设置 `ADMIN_TOKEN` 时，会读取 `data/admin-token.txt`（本地测试口令放这里，文件不进仓库）；文件也不存在时临时生成一个，并打印在启动日志里。
+没改过账号密码又忘了密码时，删除 `data/app.db` 里的 `admin_user` 记录，重启服务会重新生成默认账号。
 
 后台能看到：注册用户列表（昵称、邮箱、注册时间、复制次数、最近复制时间）、每个用户复制过哪些剧本、近 14 天注册和复制走势、被复制最多的剧本，支持按邮箱或昵称搜索。登录失败 8 次会锁 10 分钟，后台会话 12 小时过期。
 
-后台读的是当前服务的数据库：本地是 `data/app.db`，线上是 Cloudflare D1。线上后台地址和口令设置见下一节。
+后台读的是当前服务的数据库：本地是 `data/app.db`，线上是 Cloudflare D1。线上后台地址和升级步骤见下一节。
 
 ## 在线版
 
@@ -52,11 +49,13 @@ node scripts/build-worker.js
 cd cloudflare && npx wrangler deploy
 ```
 
-后台口令存在 Worker 的 `ADMIN_TOKEN` secret 里，第一次部署或换口令时执行：
+后台账号密码存在 D1 的 `admin_user` 表里。首次部署或升级时执行一次建表：
 
 ```bash
-cd cloudflare && npx wrangler secret put ADMIN_TOKEN
+cd cloudflare && npx wrangler d1 execute maihuojuben --remote --file=migrations/0002_admin_user.sql
 ```
+
+表建好后第一次打开登录页会生成默认账号 `admin` / `maihuo2026`，登录后在后台修改。
 
 数据库是 D1 `maihuojuben`，首次部署已跑过 `migrations/0001_init.sql`。注册只接受能收信的邮箱：先过格式和临时邮箱黑名单，再查域名的 MX 记录。
 
@@ -69,11 +68,13 @@ server.js            Node 版 HTTP 服务、注册登录、剧本接口、运营
 public/              前端页面（原生 HTML / CSS / JS）
 public/admin.html    运营后台页面
 public/fonts/        Manrope 字体
-data/ind-a.js        行业素材库 A（10 个行业）
-data/ind-b.js        行业素材库 B（10 个行业）
+data/ind-a.js        行业素材库 A（10 个行业的基础货品）
+data/ind-b.js        行业素材库 B（10 个行业的基础货品）
+data/ind-c.js        每个行业补充 20 个电商高频货品，附行业同义叫法
+data/keywords.js     同类词组，搜索时按组扩展
 data/formulas.js     9 个公式的元信息与分析维度
 data/frames/         500 个爆款桥段，按公式分文件
-data/library.js      组合出 10000 条剧本
+data/library.js      组合剧本，并导出搜索索引
 scripts/build-docs.js      生成 GitHub Pages 静态版
 scripts/build-worker.js    生成 Cloudflare Worker 的静态资源
 scripts/static-api-shim.js 静态版在浏览器里模拟接口

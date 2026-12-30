@@ -165,10 +165,10 @@
     }
     const featured = c.featured.slice(0, 4);
     const faqs = [
-      ["这些剧本能直接拿去拍吗", "能。每条都写好了时长、分镜、动作台词、音效和字幕重点，把【】里的内容换成你的真实产品、顾客和场景，就可以照着拍。"],
+      ["这些剧本能直接拿去拍吗", "能。每条都写好了时长、分镜、动作台词、音效和字幕重点，把关键词换成你的真实产品、顾客和场景，就可以照着拍。"],
       ["复制以后怎么用", "在剧本页点「复制全文」，整段粘给任意能生成视频的 AI 工具，附上你的形象照和声音样本；也可以直接照着分镜自己拍。"],
       ["不会写提示词怎么办", "不用写。剧本本身就是提示词，结构、镜头和台词都已经排好，你只改关键词。"],
-      ["为什么每条都标了创意公式", "一万条剧本按九个创意公式和二十个行业写出来。知道公式，你就能自己判断哪条适合你的货，也能照着改。"],
+      ["为什么每条都标了创意公式", "所有剧本都按九个创意公式、从零售到服务的高频货品写出来。知道公式，你就能自己判断哪条适合你的货，也能照着改。"],
       ["注册收费吗", "免费。注册后能看全部剧本、复制全文，复制记录会留在「我的账号」里。"],
       ["引用次数是什么意思", "每被复制一次，这条剧本的引用次数加一。按「引用最多」排序，能看到别人最常拿走的剧本。"]
     ];
@@ -177,13 +177,13 @@
       <section class="hero">
         ${heroPropsHTML()}
         <div class="hero-copy">
-          <h1>剧本写好了，<br><em>货才卖得动<svg class="hero-underline" viewBox="0 0 274 20" fill="none" aria-hidden="true"><path d="M3 16Q94 -2 197 5Q240 7 270 17Q187 6 92 12L9 19Q-2 20 3 16" fill="#ffae57"/></svg></em>。</h1>
-          <p class="hero-lead">${fmtNum(c.total)} 条按行业写好的短视频卖货剧本。挑一条对味的，把【】换成你的产品，整段粘给 AI 视频工具就能开拍。</p>
+          <h1>好创意，<br><em>好生意<svg class="hero-underline" viewBox="0 0 274 20" fill="none" aria-hidden="true"><path d="M3 16Q94 -2 197 5Q240 7 270 17Q187 6 92 12L9 19Q-2 20 3 16" fill="#ffae57"/></svg></em>。</h1>
+          <p class="hero-lead">从零售到服务，全行业的短视频卖货剧本，按九个创意公式写好。挑一条对味的，把关键词换成你的产品，整段粘给 AI 视频工具就能开拍。</p>
         </div>
         <form class="finder" id="finder-form" role="search" novalidate>
           <div class="finder-pad">
             <label class="sr-only" for="finder-q">搜剧本</label>
-            <input id="finder-q" name="q" type="search" autocomplete="off" placeholder="想卖什么？写下产品、顾客或场景，比如 眼霜、宝妈、店里…" />
+            <input id="finder-q" name="q" type="search" autocomplete="off" placeholder="想卖什么？写下产品、顾客或场景，比如 保健品、丝袜、AI 课程…" />
           </div>
           <div class="finder-tools">
             <label class="finder-select">
@@ -203,11 +203,11 @@
             <button class="btn btn-primary finder-go" type="submit">找剧本</button>
           </div>
         </form>
-        <p class="finder-note">免费注册 · 全部 ${fmtNum(c.total)} 条都能复制 · 换掉【】就能拍</p>
+        <p class="finder-note">免费注册 · 全部剧本都能复制 · 换掉关键词就能拍</p>
         <div class="hero-stats">
-          <span><b>${fmtNum(c.total)}</b> 条剧本</span>
           <span><b>${c.industries.length}</b> 个行业</span>
-          <span><b>${c.formulas.length}</b> 个公式</span>
+          <span><b>${c.formulas.length}</b> 个创意公式</span>
+          <span><b>3</b> 步开拍</span>
         </div>
       </section>
 
@@ -215,7 +215,7 @@
         <div class="section-head">
           <div>
             <h2 class="section-title">本季精选</h2>
-            <p class="section-desc">从一万条里挑出来的几条，先看看是什么成色。</p>
+            <p class="section-desc">从剧本库里挑出来的几条，先看看是什么成色。</p>
           </div>
           <a class="section-link" href="#/scripts">更多剧本 →</a>
         </div>
@@ -226,9 +226,9 @@
         <div class="section-head">
           <div>
             <h2 class="section-title">按行业挑剧本</h2>
-            <p class="section-desc">二十个行业，每个五百条，都按同一套公式写。</p>
+            <p class="section-desc">从零售到服务，都按同一套公式写。</p>
           </div>
-          <a class="section-link" href="#/scripts">查看全部 ${fmtNum(c.total)} 条 →</a>
+          <a class="section-link" href="#/scripts">查看全部剧本 →</a>
         </div>
         <div class="industry-index">
           ${c.industries
@@ -238,7 +238,7 @@
               <span class="ind-no">${esc(ind.index)}</span>
               <span class="ind-name">${esc(ind.name)}</span>
               <span class="ind-lead"></span>
-              <span class="ind-count">${ind.count} 条</span>
+              <span class="ind-count">${esc((ind.aliases || []).slice(0, 2).join(" · "))}</span>
             </a>`
             )
             .join("")}
@@ -261,8 +261,8 @@
             </div>
             <div class="step">
               <div class="step-no">二</div>
-              <h3 class="step-title">把【】换成你的货</h3>
-              <p class="step-text">照着正文，把【】里的产品、顾客、痛点和场景换成真实信息。价格和效果只填真实数字。</p>
+              <h3 class="step-title">把关键词换成你的货</h3>
+              <p class="step-text">照着正文，把关键词换成你的产品、顾客、痛点和场景。价格和效果只填真实数字。</p>
             </div>
             <div class="step">
               <div class="step-no">三</div>
@@ -314,7 +314,7 @@
       <div class="library">
         <div class="empty">
           <b>先登录，再挑剧本</b>
-          注册免费，注册完就能看全部 ${state.catalog ? fmtNum(state.catalog.total) : "10000"} 条剧本、复制全文。
+          注册免费，注册完就能看全部剧本、复制全文。
           <div style="margin-top:20px"><button class="btn btn-primary" data-action="login">登录 / 注册</button></div>
         </div>
       </div>`;
@@ -338,20 +338,81 @@
     }
   }
 
+  /* ---------- 模糊搜索 ---------- */
+  // 用户在不同平台叫法不一样，先按同类词扩展，再按命中位置打分。
+  const NOISE = /[\s，,。.、·\-—_/|（）()【】\[\]「」“”"'’!！?？:：;；+&]+/g;
+  const norm = (v) => String(v == null ? "" : v).toLowerCase().replace(NOISE, "");
+
+  function buildSearchIndex() {
+    const list = state.scripts || [];
+    if (!list.length || list[0].hay != null) return;
+    const extra = (state.catalog && state.catalog.search) || {};
+    const products = extra.products || {};
+    const aliases = extra.aliases || {};
+    for (const s of list) {
+      const names = (products[s.product] || []).join(" ");
+      const alias = (aliases[s.industryKey] || []).join(" ");
+      s.prod = norm(`${s.product} ${names}`);
+      s.alias = norm(`${s.industry} ${alias}`);
+      s.hay = norm([s.title, s.formula, s.tagline, names, alias].join(" "));
+    }
+  }
+
+  function expandQuery(raw) {
+    const base = norm(raw);
+    if (!base) return [];
+    const terms = [base];
+    const groups = (state.catalog && state.catalog.search && state.catalog.search.groups) || [];
+    for (const group of groups) {
+      const words = group.map(norm);
+      if (!words.some((w) => base.includes(w) || w.includes(base))) continue;
+      for (const w of words) if (!terms.includes(w)) terms.push(w);
+    }
+    return terms;
+  }
+
+  // 货品和行业命中排在前面；标题是通用桥段，只作弱信号。
+  function scoreScript(s, terms) {
+    const base = terms[0];
+    let score = 0;
+    if (s.prod.includes(base)) score += 220;
+    else if (s.alias.includes(base)) score += 160;
+    else if (s.hay.includes(base)) score += 40;
+    if (score === 0) return 0;
+    for (let i = 1; i < terms.length; i++) {
+      const t = terms[i];
+      if (s.prod.includes(t)) score += 14;
+      else if (s.alias.includes(t)) score += 8;
+      else if (s.hay.includes(t)) score += 3;
+    }
+    return score;
+  }
+
   function filteredScripts() {
     if (!state.scripts) return [];
-    const q = state.q.trim().toLowerCase();
-    const list = state.scripts.filter((s) => {
-      if (state.filter !== "all" && s.industryKey !== state.filter) return false;
-      if (state.formula !== "all" && s.formulaNo !== state.formula) return false;
-      if (!q) return true;
-      return [s.title, s.product, s.industry, s.formula, s.tagline]
-        .join(" ")
-        .toLowerCase()
-        .includes(q);
-    });
-    if (state.sort === "hot") list.sort((a, b) => (b.copies || 0) - (a.copies || 0));
-    return list;
+    buildSearchIndex();
+    const terms = expandQuery(state.q);
+    const picked = [];
+    for (const s of state.scripts) {
+      if (state.filter !== "all" && s.industryKey !== state.filter) continue;
+      if (state.formula !== "all" && s.formulaNo !== state.formula) continue;
+      if (!terms.length) {
+        picked.push({ s, score: 0 });
+        continue;
+      }
+      const score = scoreScript(s, terms);
+      if (score) picked.push({ s, score });
+    }
+    if (terms.length) {
+      picked.sort((a, b) => b.score - a.score || (b.s.copies || 0) - (a.s.copies || 0));
+    } else if (state.sort === "hot") {
+      picked.sort((a, b) => (b.s.copies || 0) - (a.s.copies || 0));
+    }
+    return picked.map((x) => x.s);
+  }
+
+  function isNarrowed() {
+    return Boolean(state.q.trim()) || state.filter !== "all" || state.formula !== "all";
   }
 
   function pagerHTML(total, pages) {
@@ -385,10 +446,10 @@
     const pages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
     if (state.page > pages) state.page = pages;
     const slice = list.slice((state.page - 1) * PAGE_SIZE, state.page * PAGE_SIZE);
-    note.textContent = `共 ${fmtNum(list.length)} 条`;
+    note.textContent = isNarrowed() ? `找到 ${fmtNum(list.length)} 条` : "";
     grid.innerHTML = slice.length
       ? `<div class="cards">${slice.map(cardHTML).join("")}</div>`
-      : `<div class="empty"><b>没有找到这样的剧本</b>换个关键词，或者切回全部行业。</div>`;
+      : `<div class="empty"><b>没有找到这样的剧本</b>换个说法试试：写产品名、行业，或者买你货的是谁。同类的货也能搜出来。</div>`;
     const wrap = document.getElementById("pager-wrap");
     if (wrap) wrap.innerHTML = pagerHTML(list.length, pages);
   }
@@ -415,13 +476,13 @@
     view.innerHTML = `
       <div class="page-head">
         <h1 class="page-title">剧本库</h1>
-        <p class="page-sub"><b>${fmtNum(state.catalog.total)}</b> 条剧本，覆盖二十个行业。复制后把【】换成你的真实信息就能开拍。</p>
+        <p class="page-sub">覆盖零售和服务全行业的卖货剧本，复制后把关键词换成你的真实信息就能开拍。</p>
       </div>
       <div class="library">
         <div class="toolbar">
           <label class="search">
             <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="5" stroke="currentColor" stroke-width="1.5"/><path d="M11 11l3.5 3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-            <input id="search-input" type="search" placeholder="搜标题、产品、行业或公式" value="${esc(state.q)}" />
+            <input id="search-input" type="search" placeholder="搜你卖的货，比如 保健品、丝袜、AI 课程" value="${esc(state.q)}" />
           </label>
           <label class="sort-box">
             <span>创意</span>
@@ -597,7 +658,7 @@
             <div class="aside-card">
               <h4>开拍前三件事</h4>
               <ol class="howto">
-                <li>把正文里【】的内容全部改成你的真实信息。</li>
+                <li>把正文里的关键词改成你的真实信息。</li>
                 <li>确认封面第一行字，就是顾客最疼的那句话。</li>
                 <li>成片记得加 AI 生成内容标识。</li>
               </ol>
@@ -618,7 +679,7 @@
     view.innerHTML = `
       <div class="page-head">
         <h1 class="page-title">创意公式</h1>
-        <p class="page-sub">一万条剧本都从这九个公式里长出来。每条剧本页都会标出它用的是哪一条，照着公式改，比凭感觉写稳。</p>
+        <p class="page-sub">所有剧本都从这九个公式里长出来。每条剧本页都会标出它用的是哪一条，照着公式改，比凭感觉写稳。</p>
       </div>
       <div class="library">
         <div class="formula-grid">
@@ -674,7 +735,7 @@
               <dt>昵称</dt><dd>${esc(u.nickname)}</dd>
               <dt>邮箱</dt><dd>${esc(u.email)}</dd>
               <dt>注册时间</dt><dd>${joined}</dd>
-              <dt>使用权限</dt><dd>全部 ${state.catalog ? fmtNum(state.catalog.total) : "10000"} 条剧本</dd>
+              <dt>使用权限</dt><dd>全部剧本</dd>
             </dl>
           </div>
           <div class="panel">
