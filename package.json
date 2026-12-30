@@ -1,0 +1,12 @@
+{
+  "name": "maihuojuben",
+  "version": "0.2.0",
+  "private": true,
+  "description": "卖货剧本 · 1000 条按行业写好的短视频卖货剧本",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=22.5"
+  }
+}
