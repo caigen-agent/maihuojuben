@@ -6,13 +6,15 @@
     catalog: null,
     scripts: null,
     filter: "all",
+    formula: "all",
     q: "",
     sort: "default",
-    shown: 24,
+    page: 1,
     detail: null,
     pending: null,
   };
 
+  const PAGE_SIZE = 24;
   const view = document.getElementById("view");
   const headActions = document.getElementById("head-actions");
   const modalRoot = document.getElementById("modal-root");
@@ -288,6 +290,7 @@
     const q = state.q.trim().toLowerCase();
     const list = state.scripts.filter((s) => {
       if (state.filter !== "all" && s.industryKey !== state.filter) return false;
+      if (state.formula !== "all" && s.formulaNo !== state.formula) return false;
       if (!q) return true;
       return [s.title, s.product, s.industry, s.formula, s.tagline]
         .join(" ")
@@ -298,23 +301,43 @@
     return list;
   }
 
+  function pagerHTML(total, pages) {
+    if (pages <= 1) return "";
+    const cur = state.page;
+    const marks = [];
+    for (let n = 1; n <= pages; n++) {
+      if (n === 1 || n === pages || Math.abs(n - cur) <= 2) marks.push(n);
+    }
+    let numbers = "";
+    let prev = 0;
+    for (const n of marks) {
+      if (prev && n - prev > 1) numbers += `<span class="page-gap">…</span>`;
+      numbers += `<button class="page-btn ${n === cur ? "active" : ""}" data-action="page" data-page="${n}" ${n === cur ? 'aria-current="page"' : ""}>${n}</button>`;
+      prev = n;
+    }
+    return `
+      <nav class="pager" aria-label="剧本分页">
+        <button class="page-btn page-step" data-action="page" data-page="${cur - 1}" ${cur === 1 ? "disabled" : ""}>上一页</button>
+        ${numbers}
+        <button class="page-btn page-step" data-action="page" data-page="${cur + 1}" ${cur === pages ? "disabled" : ""}>下一页</button>
+        <span class="page-note">第 ${cur} / ${pages} 页</span>
+      </nav>`;
+  }
+
   function updateGrid() {
     const grid = document.getElementById("lib-grid");
     const note = document.getElementById("lib-count");
     if (!grid) return;
     const list = filteredScripts();
-    const slice = list.slice(0, state.shown);
+    const pages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
+    if (state.page > pages) state.page = pages;
+    const slice = list.slice((state.page - 1) * PAGE_SIZE, state.page * PAGE_SIZE);
     note.textContent = `共 ${fmtNum(list.length)} 条`;
     grid.innerHTML = slice.length
       ? `<div class="cards">${slice.map(cardHTML).join("")}</div>`
       : `<div class="empty"><b>没有找到这样的剧本</b>换个关键词，或者切回全部行业。</div>`;
-    const wrap = document.getElementById("load-more-wrap");
-    if (wrap) {
-      wrap.innerHTML =
-        list.length > state.shown
-          ? `<button class="btn btn-ghost" data-action="load-more">再看 ${Math.min(24, list.length - state.shown)} 条</button>`
-          : "";
-    }
+    const wrap = document.getElementById("pager-wrap");
+    if (wrap) wrap.innerHTML = pagerHTML(list.length, pages);
   }
 
   function chipsHTML() {
@@ -348,6 +371,18 @@
             <input id="search-input" type="search" placeholder="搜标题、产品、行业或公式" value="${esc(state.q)}" />
           </label>
           <label class="sort-box">
+            <span>创意</span>
+            <select id="formula-select">
+              <option value="all" ${state.formula === "all" ? "selected" : ""}>全部创意</option>
+              ${(state.catalog.formulas || [])
+                .map(
+                  (f) =>
+                    `<option value="${esc(f.no)}" ${state.formula === f.no ? "selected" : ""}>${esc(f.name)}</option>`
+                )
+                .join("")}
+            </select>
+          </label>
+          <label class="sort-box">
             <span>排序</span>
             <select id="sort-select">
               <option value="default" ${state.sort === "default" ? "selected" : ""}>默认</option>
@@ -358,19 +393,25 @@
         </div>
         <div class="chips" id="lib-chips">${chipsHTML()}</div>
         <div id="lib-grid"></div>
-        <div class="load-more" id="load-more-wrap"></div>
+        <div class="pager-wrap" id="pager-wrap"></div>
       </div>`;
 
     const input = document.getElementById("search-input");
     input.addEventListener("input", () => {
       state.q = input.value;
-      state.shown = 24;
+      state.page = 1;
+      updateGrid();
+    });
+    const formulaSelect = document.getElementById("formula-select");
+    formulaSelect.addEventListener("change", () => {
+      state.formula = formulaSelect.value;
+      state.page = 1;
       updateGrid();
     });
     const sortSelect = document.getElementById("sort-select");
     sortSelect.addEventListener("change", () => {
       state.sort = sortSelect.value;
-      state.shown = 24;
+      state.page = 1;
       updateGrid();
     });
     updateGrid();
@@ -378,7 +419,7 @@
 
   function setIndustry(key) {
     state.filter = key;
-    state.shown = 24;
+    state.page = 1;
     const chips = document.getElementById("lib-chips");
     if (chips) chips.innerHTML = chipsHTML();
     updateGrid();
@@ -850,9 +891,14 @@
       } finally {
         actionEl.disabled = false;
       }
-    } else if (action === "load-more") {
-      state.shown += 24;
-      updateGrid();
+    } else if (action === "page") {
+      const n = Number(actionEl.dataset.page);
+      if (n >= 1 && n !== state.page) {
+        state.page = n;
+        updateGrid();
+        const lib = document.querySelector(".library");
+        if (lib) lib.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
     } else if (action === "filter") {
       setIndustry(actionEl.dataset.key);
     }
