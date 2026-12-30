@@ -2,6 +2,7 @@ const http = require("node:http");
 const fs = require("node:fs");
 const path = require("node:path");
 const crypto = require("node:crypto");
+const dns = require("node:dns").promises;
 const { DatabaseSync } = require("node:sqlite");
 const { industries, formulas, scripts, scriptById, featured } = require("./data/library");
 
@@ -11,6 +12,14 @@ const PUBLIC_DIR = path.join(ROOT, "public");
 const DATA_DIR = path.join(ROOT, "data");
 const DB_PATH = path.join(DATA_DIR, "app.db");
 const SESSION_MS = 30 * 24 * 60 * 60 * 1000;
+const ADMIN_SESSION_MS = 12 * 60 * 60 * 1000;
+const ADMIN_TOKEN_FILE = path.join(DATA_DIR, "admin-token.txt");
+const ADMIN_TOKEN =
+  process.env.ADMIN_TOKEN ||
+  (fs.existsSync(ADMIN_TOKEN_FILE) ? fs.readFileSync(ADMIN_TOKEN_FILE, "utf8").trim() : "") ||
+  crypto.randomBytes(9).toString("base64url");
+const adminSessions = new Map();
+const adminLoginFails = new Map();
 
 fs.mkdirSync(DATA_DIR, { recursive: true });
 const db = new DatabaseSync(DB_PATH);
@@ -57,6 +66,50 @@ const q = {
   ),
   copyCounts: db.prepare("SELECT script_id, COUNT(*) AS n FROM copies GROUP BY script_id"),
   copyCountByScript: db.prepare("SELECT COUNT(*) AS n FROM copies WHERE script_id = ?"),
+  adminTotalUsers: db.prepare("SELECT COUNT(*) AS n FROM users"),
+  adminTotalCopies: db.prepare("SELECT COUNT(*) AS n FROM copies"),
+  adminUsersSince: db.prepare("SELECT COUNT(*) AS n FROM users WHERE created_at >= ?"),
+  adminCopiesSince: db.prepare("SELECT COUNT(*) AS n FROM copies WHERE created_at >= ?"),
+  adminActiveSince: db.prepare(
+    "SELECT COUNT(DISTINCT user_id) AS n FROM copies WHERE created_at >= ?"
+  ),
+  adminUsers: db.prepare(`
+    SELECT u.id, u.email, u.nickname, u.created_at,
+      (SELECT COUNT(*) FROM copies c WHERE c.user_id = u.id) AS copies,
+      (SELECT MAX(c.created_at) FROM copies c WHERE c.user_id = u.id) AS last_copy_at
+    FROM users u
+    ORDER BY u.created_at DESC
+  `),
+  adminUsersLike: db.prepare(`
+    SELECT u.id, u.email, u.nickname, u.created_at,
+      (SELECT COUNT(*) FROM copies c WHERE c.user_id = u.id) AS copies,
+      (SELECT MAX(c.created_at) FROM copies c WHERE c.user_id = u.id) AS last_copy_at
+    FROM users u
+    WHERE u.email LIKE ? OR u.nickname LIKE ?
+    ORDER BY u.created_at DESC
+  `),
+  adminUserById: db.prepare(`
+    SELECT u.id, u.email, u.nickname, u.created_at,
+      (SELECT COUNT(*) FROM copies c WHERE c.user_id = u.id) AS copies,
+      (SELECT MAX(c.created_at) FROM copies c WHERE c.user_id = u.id) AS last_copy_at
+    FROM users u WHERE u.id = ?
+  `),
+  adminUserCopies: db.prepare(`
+    SELECT script_id, COUNT(*) AS n, MAX(created_at) AS last_at
+    FROM copies WHERE user_id = ?
+    GROUP BY script_id ORDER BY last_at DESC LIMIT 200
+  `),
+  adminDailyUsers: db.prepare(`
+    SELECT date(created_at / 1000, 'unixepoch', 'localtime') AS day, COUNT(*) AS n
+    FROM users GROUP BY day ORDER BY day DESC LIMIT 14
+  `),
+  adminDailyCopies: db.prepare(`
+    SELECT date(created_at / 1000, 'unixepoch', 'localtime') AS day, COUNT(*) AS n
+    FROM copies GROUP BY day ORDER BY day DESC LIMIT 14
+  `),
+  adminTopScripts: db.prepare(
+    "SELECT script_id, COUNT(*) AS n FROM copies GROUP BY script_id ORDER BY n DESC LIMIT 10"
+  ),
 };
 
 function copyCountMap() {
@@ -66,6 +119,31 @@ function copyCountMap() {
 function hashPassword(password, salt) {
   return crypto.scryptSync(password, salt, 64).toString("hex");
 }
+
+async function checkEmailDomain(email) {
+  const domain = String(email).split("@").pop().toLowerCase();
+  if (BLOCKED_DOMAINS.has(domain) || /\.(test|example|invalid|local)$/.test(domain)) {
+    return { ok: false, error: "不支持临时或测试邮箱，请用常用邮箱" };
+  }
+  const cached = mailDomainCache.get(domain);
+  if (cached && cached.expires > Date.now()) return cached.result;
+  let result;
+  try {
+    const mx = await dns.resolveMx(domain);
+    const usable = mx.some((r) => r.exchange && r.exchange !== ".");
+    result = usable
+      ? { ok: true }
+      : { ok: false, error: "这个邮箱域名收不了信，请换一个常用邮箱" };
+  } catch {
+    result = { ok: false, error: "这个邮箱域名收不了信，请换一个常用邮箱" };
+  }
+  mailDomainCache.set(domain, {
+    result,
+    expires: Date.now() + (result.ok ? 24 * 3600_000 : 3600_000),
+  });
+  return result;
+}
+
 function safeEqual(a, b) {
   const ba = Buffer.from(a);
   const bb = Buffer.from(b);
@@ -144,7 +222,85 @@ function clearSession(req, res) {
   res.setHeader("Set-Cookie", "sid=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0");
 }
 
+function sha256(text) {
+  return crypto.createHash("sha256").update(String(text)).digest("hex");
+}
+
+function adminAuthed(req) {
+  const token = parseCookies(req).asid;
+  if (!token) return false;
+  const expires = adminSessions.get(token);
+  if (!expires) return false;
+  if (expires < Date.now()) {
+    adminSessions.delete(token);
+    return false;
+  }
+  return true;
+}
+
+function createAdminSession(req, res) {
+  const now = Date.now();
+  for (const [token, expires] of adminSessions) {
+    if (expires < now) adminSessions.delete(token);
+  }
+  const token = crypto.randomBytes(32).toString("hex");
+  adminSessions.set(token, now + ADMIN_SESSION_MS);
+  const secure = req.headers["x-forwarded-proto"] === "https" ? "; Secure" : "";
+  res.setHeader(
+    "Set-Cookie",
+    `asid=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${ADMIN_SESSION_MS / 1000}${secure}`
+  );
+}
+
+function clearAdminSession(req, res) {
+  const token = parseCookies(req).asid;
+  if (token) adminSessions.delete(token);
+  res.setHeader("Set-Cookie", "asid=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0");
+}
+
+function adminUserRow(row) {
+  return {
+    id: row.id,
+    email: row.email,
+    nickname: row.nickname,
+    createdAt: row.created_at,
+    copies: row.copies,
+    lastCopyAt: row.last_copy_at || null,
+  };
+}
+
+function dayKey(d) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(
+    d.getDate()
+  ).padStart(2, "0")}`;
+}
+
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const BLOCKED_DOMAINS = new Set([
+  "example.com", "example.net", "example.org", "example.edu",
+  "test.com", "test.cn", "test.local", "localhost", "invalid",
+  "10minutemail.com", "10minutemail.net", "20minutemail.com", "10mail.org",
+  "guerrillamail.com", "guerrillamail.net", "guerrillamail.org", "guerrillamail.biz",
+  "guerrillamail.de", "guerrillamailblock.com", "grr.la", "sharklasers.com",
+  "mailinator.com", "mailinator.net", "mailinator2.com", "maildrop.cc",
+  "yopmail.com", "yopmail.fr", "yopmail.net", "cool.fr.nf",
+  "temp-mail.org", "temp-mail.io", "tempmail.com", "tempmail.net", "tempmail.org",
+  "tempr.email", "throwawaymail.com", "throwaway.email", "trashmail.com",
+  "trashmail.net", "trash-mail.com", "fakeinbox.com", "getnada.com", "nada.email",
+  "dispostable.com", "mailnesia.com", "spamgourmet.com", "mohmal.com",
+  "emailondeck.com", "burnermail.io", "mailcatch.com", "mail-temp.com",
+  "minuteinbox.com", "inboxkitten.com", "mintemail.com", "mytemp.email",
+  "discard.email", "discardmail.com", "mailnull.com", "spam4.me", "e4ward.com",
+  "mailsac.com", "harakirimail.com", "mailforspam.com", "antichef.com",
+  "spamfree24.org", "sogetthis.com", "tempinbox.com", "mailmetrash.com",
+  "wegwerfmail.de", "wegwerfmail.net", "wegwerfmail.org", "mvrht.com",
+  "1secmail.com", "1secmail.net", "1secmail.org", "moakt.com", "tmpmail.org",
+  "tmpmail.net", "tempail.com", "emailfake.com", "generator.email",
+  "mailpoof.com", "tempmailo.com", "luxusmail.org", "inboxbear.com",
+  "mail.tm", "mail.gw", "dropmail.me", "mail7.io", "linshiyouxiang.net",
+  "24mail.chacuo.net", "snapmail.cc", "freundin.ru", "mailbox.org.de",
+]);
+const mailDomainCache = new Map();
 
 function meta(s) {
   return {
@@ -192,12 +348,17 @@ async function handleApi(req, res, pathname) {
   const method = req.method;
 
   if (pathname === "/api/auth/register" && method === "POST") {
-    const { email, password, nickname } = await readBody(req);
-    if (!EMAIL_RE.test(String(email || ""))) return json(res, 400, { error: "邮箱格式不对" });
+    const body = await readBody(req);
+    const email = String(body.email || "").trim().toLowerCase();
+    const password = body.password;
+    const nickname = body.nickname;
+    if (!EMAIL_RE.test(email)) return json(res, 400, { error: "邮箱格式不对" });
     if (String(password || "").length < 6) return json(res, 400, { error: "密码至少 6 位" });
     const name = String(nickname || "").trim();
     if (name.length < 1 || name.length > 20) return json(res, 400, { error: "昵称 1–20 个字" });
     if (q.userByEmail.get(email)) return json(res, 409, { error: "这个邮箱已经注册过，直接登录" });
+    const emailCheck = await checkEmailDomain(email);
+    if (!emailCheck.ok) return json(res, 400, { error: emailCheck.error });
     const salt = crypto.randomBytes(16).toString("hex");
     const hash = hashPassword(password, salt);
     const info = q.insertUser.run(email, name, salt, hash, Date.now());
@@ -208,7 +369,7 @@ async function handleApi(req, res, pathname) {
 
   if (pathname === "/api/auth/login" && method === "POST") {
     const { email, password } = await readBody(req);
-    const u = q.userByEmail.get(String(email || "").trim());
+    const u = q.userByEmail.get(String(email || "").trim().toLowerCase());
     if (!u) return json(res, 401, { error: "邮箱或密码不对" });
     if (!safeEqual(hashPassword(String(password || ""), u.salt), u.pass_hash)) {
       return json(res, 401, { error: "邮箱或密码不对" });
@@ -225,6 +386,108 @@ async function handleApi(req, res, pathname) {
 
   if (pathname === "/api/me" && method === "GET") {
     return json(res, 200, { user: user ? publicUser(user) : null });
+  }
+
+  if (pathname.startsWith("/api/admin/")) {
+    if (pathname === "/api/admin/login" && method === "POST") {
+      const ip = req.socket.remoteAddress || "unknown";
+      const now = Date.now();
+      const fail = adminLoginFails.get(ip);
+      if (fail && fail.until > now) {
+        return json(res, 429, { error: "尝试次数过多，10 分钟后再试" });
+      }
+      const recent = fail && now - fail.last < 10 * 60 * 1000 ? fail : null;
+      const { token } = await readBody(req);
+      if (!safeEqual(sha256(token || ""), sha256(ADMIN_TOKEN))) {
+        const count = (recent ? recent.count : 0) + 1;
+        adminLoginFails.set(ip, {
+          count,
+          last: now,
+          until: count >= 8 ? now + 10 * 60 * 1000 : 0,
+        });
+        return json(res, 401, { error: "口令不对" });
+      }
+      adminLoginFails.delete(ip);
+      createAdminSession(req, res);
+      return json(res, 200, { ok: true });
+    }
+
+    if (pathname === "/api/admin/logout" && method === "POST") {
+      clearAdminSession(req, res);
+      return json(res, 200, { ok: true });
+    }
+
+    if (pathname === "/api/admin/session" && method === "GET") {
+      return json(res, 200, { authed: adminAuthed(req) });
+    }
+
+    if (!adminAuthed(req)) return json(res, 401, { error: "请先登录后台" });
+
+    if (pathname === "/api/admin/stats" && method === "GET") {
+      const startToday = new Date();
+      startToday.setHours(0, 0, 0, 0);
+      const today = startToday.getTime();
+      const weekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
+      const userDays = new Map(q.adminDailyUsers.all().map((r) => [r.day, r.n]));
+      const copyDays = new Map(q.adminDailyCopies.all().map((r) => [r.day, r.n]));
+      const daily = [];
+      for (let i = 13; i >= 0; i--) {
+        const d = new Date(startToday);
+        d.setDate(d.getDate() - i);
+        const key = dayKey(d);
+        daily.push({ day: key, users: userDays.get(key) || 0, copies: copyDays.get(key) || 0 });
+      }
+      return json(res, 200, {
+        totals: {
+          users: q.adminTotalUsers.get().n,
+          todayUsers: q.adminUsersSince.get(today).n,
+          copies: q.adminTotalCopies.get().n,
+          todayCopies: q.adminCopiesSince.get(today).n,
+          activeUsers7d: q.adminActiveSince.get(weekAgo).n,
+        },
+        daily,
+        topScripts: q.adminTopScripts.all().map((row) => {
+          const s = scriptById.get(row.script_id);
+          return {
+            id: row.script_id,
+            title: s ? s.title : row.script_id,
+            industry: s ? s.industry : "",
+            formula: s ? s.formula : "",
+            copies: row.n,
+          };
+        }),
+        recentUsers: q.adminUsers.all().slice(0, 8).map(adminUserRow),
+      });
+    }
+
+    if (pathname === "/api/admin/users" && method === "GET") {
+      const qs = new URL(req.url, "http://localhost").searchParams.get("q");
+      const keyword = String(qs || "").trim();
+      const rows = keyword
+        ? q.adminUsersLike.all(`%${keyword}%`, `%${keyword}%`)
+        : q.adminUsers.all();
+      return json(res, 200, { users: rows.map(adminUserRow) });
+    }
+
+    const adminUser = pathname.match(/^\/api\/admin\/users\/(\d+)$/);
+    if (adminUser && method === "GET") {
+      const row = q.adminUserById.get(Number(adminUser[1]));
+      if (!row) return json(res, 404, { error: "没有这个用户" });
+      const copies = q.adminUserCopies.all(row.id).map((c) => {
+        const s = scriptById.get(c.script_id);
+        return {
+          id: c.script_id,
+          title: s ? s.title : c.script_id,
+          industry: s ? s.industry : "",
+          formula: s ? s.formula : "",
+          count: c.n,
+          lastAt: c.last_at,
+        };
+      });
+      return json(res, 200, { user: adminUserRow(row), copies });
+    }
+
+    return json(res, 404, { error: "后台接口不存在" });
   }
 
   if (pathname === "/api/catalog" && method === "GET") {
@@ -296,7 +559,12 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(405);
       return res.end();
     }
-    serveStatic(res, decodeURIComponent(url.pathname));
+    const pathname = decodeURIComponent(url.pathname);
+    if (pathname === "/admin" || pathname === "/admin/") {
+      serveStatic(res, "/admin.html");
+      return;
+    }
+    serveStatic(res, pathname);
   } catch (err) {
     if (!res.headersSent) json(res, 500, { error: err.message || "服务器开小差了" });
     else res.end();
@@ -305,4 +573,8 @@ const server = http.createServer(async (req, res) => {
 
 server.listen(PORT, () => {
   console.log(`卖货剧本已启动：http://localhost:${PORT}（${scripts.length} 条剧本）`);
+  console.log(`运营后台：http://localhost:${PORT}/admin`);
+  if (!process.env.ADMIN_TOKEN) {
+    console.log(`本次管理口令：${ADMIN_TOKEN}`);
+  }
 });

@@ -94,46 +94,65 @@
     const no = s.id.split("-").pop();
     return `
       <a class="script-card" href="#/s/${esc(s.id)}">
-        <div class="sc-top">
-          <span class="sc-no">NO. ${esc(no)}</span>
-          <span class="sc-ind">${esc(s.industry)}</span>
-        </div>
-        <h3 class="sc-title">${esc(s.title)}</h3>
-        <p class="sc-tag">${esc(s.tagline)}</p>
-        <div class="sc-foot">
-          <span class="sc-formula">${esc(s.formula)}</span>
-          <span class="sc-refs" title="被复制的次数">引用 ${fmtNum(s.copies || 0)}</span>
+        <div class="sc-poster">
+          <div class="sc-top">
+            <span class="sc-no">NO. ${esc(no)}</span>
+            <span class="sc-ind">${esc(s.industry)}</span>
+          </div>
+          <h3 class="sc-title">${esc(s.title)}</h3>
+          <span class="sc-mark" aria-hidden="true">${esc(s.formulaNo)}</span>
           <span class="sc-time">${esc(s.duration)}</span>
+        </div>
+        <div class="sc-info">
+          <p class="sc-tag">${esc(s.tagline)}</p>
+          <div class="sc-meta">
+            <span class="sc-formula">${esc(s.formula)}</span>
+            <span class="sc-refs" title="被复制的次数">引用 ${fmtNum(s.copies || 0)}</span>
+          </div>
         </div>
       </a>`;
   }
 
-  function fanHTML(s) {
-    const lines = [
-      ["开场设定", "适用产品 · 主角 · 受众"],
-      ["公式拆解", "每一镜为什么这么拍"],
-      ["分镜表", "时间 · 画面 · 动作台词 · 声音 · 字幕"],
-      ["制作与合规", "还原要求与平台红线"],
-    ];
+  function heroPropsHTML() {
     return `
-      <div class="fan" aria-hidden="true">
-        <div class="fan-page fan-back-1"></div>
-        <div class="fan-page fan-back-2"></div>
-        <div class="fan-page fan-front">
-          <div class="fan-no">NO. ${esc(s.id.split("-").pop())} · ${esc(s.industry)}</div>
-          <h3 class="fan-title">${esc(s.title)}</h3>
-          <div class="fan-sub">${esc(s.formula)} · ${esc(s.duration)} · ${esc(s.product)}</div>
-          <div class="fan-lines">
-            ${lines
-              .map(
-                ([k, v]) =>
-                  `<div class="fan-line"><b>${k}</b>　${v}</div>`
-              )
-              .join("")}
-          </div>
-          <div class="fan-tail"><span>${esc(s.tagline)}</span></div>
-          <div class="fan-stamp">可复制</div>
-        </div>
+      <div class="hero-set" aria-hidden="true">
+        <svg class="flight" viewBox="0 0 1600 460" fill="none" preserveAspectRatio="none">
+          <g stroke="#ff914a" stroke-width="2" stroke-dasharray="6 8" stroke-linecap="round">
+            <path d="M-20 270C40 170 150 150 152 226C154 284 48 262 92 192C140 118 268 160 356 56"/>
+            <path d="M1280 360C1292 312 1362 280 1420 316C1478 352 1392 380 1408 312C1424 236 1520 190 1610 220"/>
+          </g>
+        </svg>
+        <svg class="prop prop-clap" viewBox="0 0 180 180" fill="none">
+          <g transform="rotate(-7 90 96)">
+            <rect x="26" y="70" width="128" height="86" rx="12" fill="#211d1a"/>
+            <rect x="36" y="86" width="108" height="58" rx="8" fill="#fff6e9"/>
+            <rect x="46" y="98" width="58" height="7" rx="3.5" fill="#ff5d10"/>
+            <rect x="46" y="112" width="80" height="6" rx="3" fill="#e6ddd3"/>
+            <rect x="46" y="126" width="66" height="6" rx="3" fill="#e6ddd3"/>
+            <g transform="rotate(-14 26 70)">
+              <rect x="14" y="48" width="132" height="26" rx="9" fill="#ff5d10"/>
+              <path d="M26 48h18l-8 26H18zM56 48h18l-8 26H48zM86 48h18l-8 26H78zM116 48h18l-8 26h-18z" fill="#fff6e9"/>
+            </g>
+          </g>
+        </svg>
+        <svg class="prop prop-phone" viewBox="0 0 180 180" fill="none">
+          <g transform="rotate(8 96 90)">
+            <rect x="52" y="18" width="86" height="150" rx="18" fill="#211d1a"/>
+            <rect x="59" y="26" width="72" height="134" rx="13" fill="#fff6e9"/>
+            <rect x="78" y="31" width="34" height="7" rx="3.5" fill="#211d1a"/>
+            <rect x="68" y="52" width="54" height="40" rx="8" fill="#ffe1c8"/>
+            <path d="M88 61l16 11-16 11z" fill="#ff5d10"/>
+            <rect x="68" y="102" width="54" height="6" rx="3" fill="#ffd6b8"/>
+            <rect x="68" y="116" width="42" height="6" rx="3" fill="#e9e0d6"/>
+            <rect x="68" y="134" width="54" height="18" rx="9" fill="#d14400"/>
+            <rect x="80" y="140" width="30" height="6" rx="3" fill="#fff6e9"/>
+            <circle cx="152" cy="46" r="17" fill="#ffb15c"/>
+            <path d="M145 46h14M152 39v14" stroke="#fff6e9" stroke-width="3.4" stroke-linecap="round"/>
+          </g>
+        </svg>
+        <span class="glint g1">✦</span>
+        <span class="glint g2">✦</span>
+        <span class="glint g3">✦</span>
       </div>`;
   }
 
@@ -144,26 +163,63 @@
       view.innerHTML = `<div class="empty" style="margin:60px 24px"><b>内容加载失败</b>刷新页面再试一次。</div>`;
       return;
     }
-    const sample = c.featured.find((s) => s.formulaNo === "05") || c.featured[0];
-    const featured = c.featured.slice(0, 6);
+    const featured = c.featured.slice(0, 4);
+    const faqs = [
+      ["这些剧本能直接拿去拍吗", "能。每条都写好了时长、分镜、动作台词、音效和字幕重点，把【】里的内容换成你的真实产品、顾客和场景，就可以照着拍。"],
+      ["复制以后怎么用", "在剧本页点「复制全文」，整段粘给任意能生成视频的 AI 工具，附上你的形象照和声音样本；也可以直接照着分镜自己拍。"],
+      ["不会写提示词怎么办", "不用写。剧本本身就是提示词，结构、镜头和台词都已经排好，你只改关键词。"],
+      ["为什么每条都标了创意公式", "一万条剧本按九个创意公式和二十个行业写出来。知道公式，你就能自己判断哪条适合你的货，也能照着改。"],
+      ["注册收费吗", "免费。注册后能看全部剧本、复制全文，复制记录会留在「我的账号」里。"],
+      ["引用次数是什么意思", "每被复制一次，这条剧本的引用次数加一。按「引用最多」排序，能看到别人最常拿走的剧本。"]
+    ];
 
     view.innerHTML = `
       <section class="hero">
+        ${heroPropsHTML()}
         <div class="hero-copy">
-          <div class="hero-kicker">短视频卖货剧本库</div>
-          <h1>剧本写好了，<br>货才<em>卖得动</em>。</h1>
-          <p class="hero-lead">${fmtNum(c.total)} 条按行业写好的短视频剧本。把【】里的关键词换成你的产品，整段粘给任意 AI 视频工具，就能开拍。</p>
-          <div class="hero-cta">
-            <a class="btn btn-primary" href="#/scripts">进剧本库</a>
-            <a class="btn btn-ghost" href="#/formulas">先看九个公式</a>
-          </div>
-          <div class="hero-stats">
-            <div class="stat"><span class="stat-num">${fmtNum(c.total)}</span><span class="stat-label">条剧本</span></div>
-            <div class="stat"><span class="stat-num">${c.industries.length}</span><span class="stat-label">个行业</span></div>
-            <div class="stat"><span class="stat-num">${c.formulas.length}</span><span class="stat-label">个公式</span></div>
-          </div>
+          <h1>剧本写好了，<br><em>货才卖得动<svg class="hero-underline" viewBox="0 0 274 20" fill="none" aria-hidden="true"><path d="M3 16Q94 -2 197 5Q240 7 270 17Q187 6 92 12L9 19Q-2 20 3 16" fill="#ffae57"/></svg></em>。</h1>
+          <p class="hero-lead">${fmtNum(c.total)} 条按行业写好的短视频卖货剧本。挑一条对味的，把【】换成你的产品，整段粘给 AI 视频工具就能开拍。</p>
         </div>
-        <div class="hero-art">${fanHTML(sample)}</div>
+        <form class="finder" id="finder-form" role="search" novalidate>
+          <div class="finder-pad">
+            <label class="sr-only" for="finder-q">搜剧本</label>
+            <input id="finder-q" name="q" type="search" autocomplete="off" placeholder="想卖什么？写下产品、顾客或场景，比如 眼霜、宝妈、店里…" />
+          </div>
+          <div class="finder-tools">
+            <label class="finder-select">
+              <span>行业</span>
+              <select id="finder-ind" name="ind">
+                <option value="all">全部行业</option>
+                ${c.industries.map((ind) => `<option value="${esc(ind.key)}">${esc(ind.name)}</option>`).join("")}
+              </select>
+            </label>
+            <label class="finder-select">
+              <span>创意</span>
+              <select id="finder-formula" name="f">
+                <option value="all">全部创意</option>
+                ${(c.formulas || []).map((f) => `<option value="${esc(f.no)}">${esc(f.name)}</option>`).join("")}
+              </select>
+            </label>
+            <button class="btn btn-primary finder-go" type="submit">找剧本</button>
+          </div>
+        </form>
+        <p class="finder-note">免费注册 · 全部 ${fmtNum(c.total)} 条都能复制 · 换掉【】就能拍</p>
+        <div class="hero-stats">
+          <span><b>${fmtNum(c.total)}</b> 条剧本</span>
+          <span><b>${c.industries.length}</b> 个行业</span>
+          <span><b>${c.formulas.length}</b> 个公式</span>
+        </div>
+      </section>
+
+      <section class="section gallery" id="featured">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">本季精选</h2>
+            <p class="section-desc">从一万条里挑出来的几条，先看看是什么成色。</p>
+          </div>
+          <a class="section-link" href="#/scripts">更多剧本 →</a>
+        </div>
+        <div class="cards cards-4">${featured.map(cardHTML).join("")}</div>
       </section>
 
       <section class="section" id="industries">
@@ -172,7 +228,7 @@
             <h2 class="section-title">按行业挑剧本</h2>
             <p class="section-desc">二十个行业，每个五百条，都按同一套公式写。</p>
           </div>
-          <a class="section-link" href="#/scripts">查看全部 ${fmtNum(c.total)} 条</a>
+          <a class="section-link" href="#/scripts">查看全部 ${fmtNum(c.total)} 条 →</a>
         </div>
         <div class="industry-index">
           ${c.industries
@@ -187,17 +243,6 @@
             )
             .join("")}
         </div>
-      </section>
-
-      <section class="section">
-        <div class="section-head">
-          <div>
-            <h2 class="section-title">本季精选</h2>
-            <p class="section-desc">从一万条里挑出来的几条，先看看是什么成色。</p>
-          </div>
-          <a class="section-link" href="#/scripts">更多剧本</a>
-        </div>
-        <div class="cards">${featured.map(cardHTML).join("")}</div>
       </section>
 
       <section class="dark-band">
@@ -234,7 +279,7 @@
             <h2 class="section-title">九个创意公式</h2>
             <p class="section-desc">所有剧本都从这九条里长出来。看懂一条，就能自己改。</p>
           </div>
-          <a class="section-link" href="#/formulas">逐条看</a>
+          <a class="section-link" href="#/formulas">逐条看 →</a>
         </div>
         <div class="formula-grid">
           ${c.formulas
@@ -248,6 +293,14 @@
             )
             .join("")}
         </div>
+      </section>
+
+      <section class="section faq">
+        <h2 class="faq-title">常见问题</h2>
+        <div class="questions">
+          ${faqs.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join("")}
+        </div>
+        <div class="faq-cta"><a class="btn btn-primary" href="#/scripts">去挑剧本</a></div>
       </section>`;
   }
 
@@ -608,7 +661,7 @@
       <div class="account">
         <div class="account-head">
           <div class="avatar">${esc(u.nickname.slice(0, 1))}</div>
-          <div style="flex:1">
+          <div class="account-id">
             <h2>${esc(u.nickname)}</h2>
             <p>${esc(u.email)} · ${joined} 注册</p>
           </div>
@@ -672,7 +725,7 @@
             <button class="tab ${mode === "register" ? "active" : ""}" data-action="switch-tab" data-tab="register">注册</button>
           </div>
           <div id="auth-body">${authFormHTML(mode)}</div>
-          <p class="auth-foot">演示版本，账号只保存在本机。密码至少 6 位。</p>
+          <p class="auth-foot">请用能收信的常用邮箱注册，密码至少 6 位。</p>
         </div>
       </div>`;
     const firstName = modalRoot.querySelector("input");
@@ -836,8 +889,9 @@
         return;
       }
       state.filter = params.get("ind") || "all";
-      state.q = "";
-      state.shown = 24;
+      state.formula = params.get("f") || "all";
+      state.q = params.get("q") || "";
+      state.page = 1;
       renderLibrary();
       return;
     }
@@ -908,6 +962,17 @@
     if (event.target.id === "auth-form") {
       event.preventDefault();
       submitAuth(event.target);
+    } else if (event.target.id === "finder-form") {
+      event.preventDefault();
+      const q = document.getElementById("finder-q").value.trim();
+      const ind = document.getElementById("finder-ind").value;
+      const f = document.getElementById("finder-formula").value;
+      const params = new URLSearchParams();
+      if (q) params.set("q", q);
+      if (ind !== "all") params.set("ind", ind);
+      if (f !== "all") params.set("f", f);
+      const qs = params.toString();
+      location.hash = "#/scripts" + (qs ? `?${qs}` : "");
     }
   });
 

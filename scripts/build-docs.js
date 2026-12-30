@@ -51,6 +51,8 @@ fs.rmSync(path.join(out, "bodies.js"), { force: true });
 
 fs.copyFileSync(path.join(root, "public/styles.css"), path.join(out, "styles.css"));
 fs.copyFileSync(path.join(root, "public/app.js"), path.join(out, "app.js"));
+fs.rmSync(path.join(out, "fonts"), { recursive: true, force: true });
+fs.cpSync(path.join(root, "public", "fonts"), path.join(out, "fonts"), { recursive: true });
 fs.copyFileSync(path.join(__dirname, "static-api-shim.js"), path.join(out, "api-shim.js"));
 fs.writeFileSync(path.join(out, ".nojekyll"), "");
 

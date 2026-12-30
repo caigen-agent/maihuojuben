@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex, nofollow" />
+<title>运营后台 · 卖货剧本</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23d14400'/%3E%3Ctext x='32' y='44' font-size='34' text-anchor='middle' fill='%23fff6e9' font-family='PingFang SC,sans-serif'%3E卖%3C/text%3E%3C/svg%3E" />
+<link rel="stylesheet" href="/admin.css" />
+</head>
+<body>
+<div class="wrap">
+  <header class="a-head">
+    <div class="brand">
+      <span class="seal">卖</span>
+      <div class="brand-text">
+        <b>卖货剧本</b>
+        <span>运营后台</span>
+      </div>
+    </div>
+    <button class="ghost-btn" id="logout" hidden>退出</button>
+  </header>
+
+  <section class="login-view" id="login-view" hidden>
+    <div class="login-card">
+      <h1>进后台</h1>
+      <p class="login-note">输入管理口令。口令由服务端的 <code>ADMIN_TOKEN</code> 决定，启动时会打印在终端里。</p>
+      <form id="login-form">
+        <label class="field">
+          <span>管理口令</span>
+          <input id="token" type="password" autocomplete="current-password" required />
+        </label>
+        <button class="primary-btn" type="submit">进入后台</button>
+        <p class="form-err" id="login-err" role="alert"></p>
+      </form>
+    </div>
+  </section>
+
+  <main id="dash-view" hidden>
+    <section class="ledger" aria-label="总览">
+      <div class="ledger-cell">
+        <span class="ledger-label">注册用户</span>
+        <b class="ledger-num" id="s-users">–</b>
+        <em class="ledger-note" id="s-users-today"></em>
+      </div>
+      <div class="ledger-cell">
+        <span class="ledger-label">今日新增</span>
+        <b class="ledger-num" id="s-new">–</b>
+        <em class="ledger-note">人</em>
+      </div>
+      <div class="ledger-cell">
+        <span class="ledger-label">累计复制</span>
+        <b class="ledger-num" id="s-copies">–</b>
+        <em class="ledger-note" id="s-copies-today"></em>
+      </div>
+      <div class="ledger-cell">
+        <span class="ledger-label">7 日活跃用户</span>
+        <b class="ledger-num" id="s-active">–</b>
+        <em class="ledger-note">有复制行为</em>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>近 14 天走势</h2>
+        <div class="legend">
+          <span class="dot dot-users"></span>新增用户
+          <span class="dot dot-copies"></span>复制次数
+        </div>
+      </div>
+      <div class="chart-scroll">
+        <div class="chart" id="chart"></div>
+      </div>
+    </section>
+
+    <div class="two-col">
+      <section class="panel">
+        <div class="panel-head"><h2>最新注册</h2></div>
+        <ol class="recent-list" id="recent"></ol>
+      </section>
+      <section class="panel">
+        <div class="panel-head"><h2>复制最多的剧本</h2></div>
+        <ol class="top-list" id="top"></ol>
+      </section>
+    </div>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>全部用户</h2>
+        <div class="user-tools">
+          <span class="count-note" id="user-count"></span>
+          <input id="search" type="search" placeholder="搜邮箱或昵称" />
+        </div>
+      </div>
+      <div class="table-scroll">
+        <table class="user-table">
+          <thead>
+            <tr>
+              <th>注册时间</th>
+              <th>昵称</th>
+              <th>邮箱</th>
+              <th class="num">复制次数</th>
+              <th>最近复制</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="users"></tbody>
+        </table>
+      </div>
+      <p class="empty" id="users-empty" hidden>没有匹配的用户。</p>
+    </section>
+  </main>
+</div>
+
+<aside class="drawer" id="drawer" hidden aria-label="用户详情">
+  <div class="drawer-head">
+    <div>
+      <b id="d-name">–</b>
+      <span id="d-email"></span>
+    </div>
+    <button class="ghost-btn" id="d-close">关闭</button>
+  </div>
+  <dl class="drawer-meta">
+    <div><dt>注册时间</dt><dd id="d-created">–</dd></div>
+    <div><dt>复制总数</dt><dd id="d-copies">–</dd></div>
+  </dl>
+  <div class="drawer-body">
+    <h3>复制过的剧本</h3>
+    <ol class="detail-list" id="d-list"></ol>
+    <p class="empty" id="d-empty" hidden>这个用户还没复制过剧本。</p>
+  </div>
+</aside>
+<div class="drawer-mask" id="drawer-mask" hidden></div>
+
+<script src="/admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+{
+  "name": "maihuojuben",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-30",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*", "/script-bodies/*", "/data.js"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "maihuojuben",
+      "database_id": "7d8fa10c-4667-44b2-bc29-256b2010196d"
+    }
+  ],
+  "observability": {
+    "enabled": true
+  }
+}
