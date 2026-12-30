@@ -63,8 +63,8 @@ const html = fs
   .replace(/href="\/styles\.css(\?[^"]*)?"/, 'href="styles.css$1"')
   .replace(/src="\/pictos\.js(\?[^"]*)?"/, 'src="pictos.js$1"')
   .replace(
-    /<script src="\/app\.js(\?[^"]*)?"><\/script>/,
-    '<script src="data.js"></script>\n<script src="api-shim.js"></script>\n<script src="app.js$1"></script>'
+    /<script defer src="\/app\.js(\?[^"]*)?"><\/script>/,
+    '<script defer src="data.js$1"></script>\n<script defer src="api-shim.js$1"></script>\n<script defer src="app.js$1"></script>'
   );
 fs.writeFileSync(path.join(out, "index.html"), html);
 

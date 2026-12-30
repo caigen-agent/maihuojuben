@@ -17,8 +17,8 @@ fs.cpSync(path.join(docs, "fonts"), path.join(out, "fonts"), { recursive: true }
 
 const html = fs
   .readFileSync(path.join(docs, "index.html"), "utf8")
-  .replace(/\s*<script src="data\.js"><\/script>/, "")
-  .replace(/\s*<script src="api-shim\.js"><\/script>/, "");
+  .replace(/\s*<script defer src="data\.js(\?[^"]*)?"><\/script>/, "")
+  .replace(/\s*<script defer src="api-shim\.js(\?[^"]*)?"><\/script>/, "");
 fs.writeFileSync(path.join(out, "index.html"), html);
 
 for (const file of ["admin.html", "admin.css", "admin.js"]) {

@@ -924,6 +924,28 @@ img, svg { display: block; max-width: 100%; }
 }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
+/* ---------- 首次加载 ---------- */
+.boot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 96px 24px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.boot a { color: var(--burnt); font-weight: 650; }
+.boot-spin {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  border: 2px solid var(--line);
+  border-top-color: var(--orange);
+  border-radius: 50%;
+  animation: bootspin .8s linear infinite;
+}
+@keyframes bootspin { to { transform: rotate(360deg); } }
+
 /* ---------- 页脚 ---------- */
 .site-foot { margin-top: 0; padding-bottom: env(safe-area-inset-bottom); border-top: 1px solid var(--line); background: #faf9f7; }
 .foot-inner {

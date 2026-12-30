@@ -6,7 +6,7 @@
 <title>卖货剧本 · 好创意，好生意</title>
 <meta name="description" content="按行业写好的短视频卖货剧本，换上你的产品关键词，粘贴给任意 AI 视频工具就能开拍。" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23d14400'/%3E%3Ctext x='16' y='23' font-size='18' text-anchor='middle' fill='%23fff6e9' font-family='PingFang SC,sans-serif'%3E%E5%8D%96%3C/text%3E%3C/svg%3E" />
-<link rel="stylesheet" href="/styles.css?v=20261230c" />
+<link rel="stylesheet" href="/styles.css?v=20261230d" />
 </head>
 <body>
 <div class="grain" aria-hidden="true"></div>
@@ -29,7 +29,20 @@
   </div>
 </header>
 
-<main id="view" tabindex="-1"></main>
+<main id="view" tabindex="-1">
+  <div class="boot"><span class="boot-spin" aria-hidden="true"></span>正在加载剧本库…</div>
+</main>
+<script>
+  setTimeout(function () {
+    var b = document.querySelector(".boot");
+    if (!b) return;
+    b.innerHTML = '加载比平时慢，<a href="">点这里刷新重试</a>';
+    b.querySelector("a").addEventListener("click", function (e) {
+      e.preventDefault();
+      location.reload();
+    });
+  }, 8000);
+</script>
 
 <footer class="site-foot">
   <div class="foot-inner">
@@ -52,7 +65,7 @@
 <div id="modal-root"></div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-<script src="/pictos.js?v=20261230c"></script>
-<script src="/app.js?v=20261230c"></script>
+<script defer src="/pictos.js?v=20261230d"></script>
+<script defer src="/app.js?v=20261230d"></script>
 </body>
 </html>
