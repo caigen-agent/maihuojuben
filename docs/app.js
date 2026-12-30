@@ -822,7 +822,7 @@
         <div class="toolbar">
           <div class="search">
             <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="5" stroke="currentColor" stroke-width="1.5"/><path d="M11 11l3.5 3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-            <input id="search-input" type="search" aria-label="搜索剧本" placeholder="搜你卖的货，比如 女装、手机、零食" value="${esc(state.q)}" />
+            <input id="search-input" type="search" aria-label="搜索剧本" enterkeyhint="search" placeholder="搜你卖的货，比如 女装、手机、零食" value="${esc(state.q)}" />
             <button class="search-go" type="button" id="search-go">搜索</button>
           </div>
           <label class="sort-box">
@@ -1129,6 +1129,8 @@
       </form>`;
   }
 
+  const isNarrow = () => window.matchMedia("(max-width: 760px)").matches;
+
   function openAuth(mode = "login") {
     modalRoot.innerHTML = `
       <div class="modal-mask" data-close-mask>
@@ -1145,7 +1147,7 @@
         </div>
       </div>`;
     const firstName = modalRoot.querySelector("input");
-    if (firstName) setTimeout(() => firstName.focus(), 30);
+    if (firstName && !isNarrow()) setTimeout(() => firstName.focus(), 30);
   }
 
   function closeModal() {
@@ -1159,7 +1161,7 @@
       t.classList.toggle("active", t.dataset.tab === mode);
     });
     const firstName = modalRoot.querySelector("input");
-    if (firstName) firstName.focus();
+    if (firstName && !isNarrow()) firstName.focus();
   }
 
   async function submitAuth(form) {

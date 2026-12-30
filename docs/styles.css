@@ -29,6 +29,8 @@
 html { scroll-behavior: smooth; scroll-padding-top: 96px; }
 body {
   margin: 0;
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
   background: #fff;
   color: var(--ink);
   font: 400 16px/1.65 var(--font);
@@ -63,7 +65,7 @@ img, svg { display: block; max-width: 100%; }
   position: sticky;
   top: 0;
   z-index: 40;
-  padding: 14px 0;
+  padding: calc(14px + env(safe-area-inset-top)) 0 14px;
   background: rgba(255, 255, 255, .74);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
@@ -923,7 +925,7 @@ img, svg { display: block; max-width: 100%; }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
 /* ---------- 页脚 ---------- */
-.site-foot { margin-top: 0; border-top: 1px solid var(--line); background: #faf9f7; }
+.site-foot { margin-top: 0; padding-bottom: env(safe-area-inset-bottom); border-top: 1px solid var(--line); background: #faf9f7; }
 .foot-inner {
   width: min(1200px, calc(100% - 48px));
   margin: 0 auto;
@@ -1028,7 +1030,13 @@ img, svg { display: block; max-width: 100%; }
     padding-top: 6px;
     border-top: 1px solid var(--line-soft);
   }
-  .site-nav a { padding: 5px 0; font-size: 13px; }
+  .site-nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0;
+    font-size: 14px;
+  }
   [data-head] { display: none; }
   .user-chip .name { display: inline-block; max-width: 84px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
@@ -1103,7 +1111,7 @@ img, svg { display: block; max-width: 100%; }
     z-index: 50;
     align-items: center;
     gap: 12px;
-    padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+    padding: 10px calc(16px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
     background: rgba(255, 255, 255, .94);
     backdrop-filter: blur(16px);
     border-top: 1px solid var(--line);
@@ -1121,7 +1129,72 @@ img, svg { display: block; max-width: 100%; }
   .account { width: calc(100% - 32px); }
   .account-grid { grid-template-columns: 1fr; }
   .foot-inner { width: calc(100% - 32px); padding: 28px 0; }
-  .modal { padding: 28px 20px 24px; }
+  /* ---------- 移动端体验 ---------- */
+  html { -webkit-text-size-adjust: 100%; scroll-padding-top: 124px; }
+  .site-head { padding: calc(6px + env(safe-area-inset-top)) 0 6px; }
+  .head-inner { padding: 6px 10px; }
+  .brand { min-height: 44px; }
+  .user-chip, .head-actions .btn { min-height: 44px; }
+  .head-actions .btn { padding: 0 16px; }
+
+  /* 输入框统一 16px，避免 iOS 聚焦时自动放大页面 */
+  #finder-q, .finder-select select, .search input, .sort-box select, .field input, .manual-copy textarea { font-size: 16px; }
+  .search { padding: 6px 6px 6px 12px; }
+  .search input { padding: 8px 0; line-height: 1.4; }
+  .search-go { min-height: 44px; margin: 0 0 0 2px; padding: 0 18px; border-radius: 10px; font-size: 14px; }
+  .sort-box { min-height: 44px; padding: 0 12px; }
+
+  /* 触控目标 ≥ 44px */
+  .chip { min-height: 44px; padding: 0 16px; display: inline-flex; align-items: center; scroll-snap-align: start; }
+  .chips { scroll-snap-type: x proximity; padding-bottom: 4px; }
+  .page-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding: 0 12px; }
+  .section-link { display: inline-block; padding: 11px 0; font-size: 13.5px; }
+  .foot-links a { display: inline-block; padding: 12px 0; }
+  .mobile-copy .btn { min-height: 44px; padding: 0 20px; }
+  .crumbs a { display: inline-block; padding: 12px 0; margin: -12px 0; }
+
+  /* 提示条避开底部复制栏 */
+  .toast { bottom: calc(78px + env(safe-area-inset-bottom)); }
+
+  /* 弹窗顶部对齐，键盘弹出时不遮挡 */
+  .modal-mask {
+    display: block;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: calc(12px + env(safe-area-inset-top)) 14px calc(24px + env(safe-area-inset-bottom));
+  }
+  .modal { margin: 3vh auto 0; max-height: none; overflow: visible; padding: 24px 18px 22px; border-radius: 20px; }
+  .modal-close { top: 8px; right: 8px; width: 44px; height: 44px; font-size: 20px; }
+  .modal-title { font-size: 21px; padding-right: 40px; }
+  .tab { display: inline-flex; align-items: center; min-height: 44px; padding: 0 2px; }
+  .auth-tabs { gap: 20px; }
+
+  /* 触屏按下反馈 */
+  .script-card:active { transform: scale(.99); }
+  .chip:active { background: var(--paper); border-color: #f3d6bd; color: var(--burnt); }
+  .chip.active:active { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .page-btn:active:not(:disabled) { background: var(--paper); border-color: #f3d6bd; color: var(--burnt); }
+  .search-go:active { background: var(--ink); }
+  .ind-row:active { background: var(--paper); }
+  .section-link:active, .foot-links a:active, .site-nav a:active { color: var(--burnt); }
+  .modal-close:active { background: #ffebdc; color: var(--burnt); }
+}
+@media (hover: none) {
+  /* 触屏设备（含平板）统一 16px 输入与 44px 点击区 */
+  #finder-q, .finder-select select, .search input, .sort-box select, .field input, .manual-copy textarea { font-size: 16px; }
+  .site-nav a, .user-chip, .head-actions .btn, .chip, .page-btn, .search-go { min-height: 44px; }
+  .chip, .page-btn, .search-go { display: inline-flex; align-items: center; justify-content: center; }
+  .script-card:hover, .formula-card:hover, .ind-row:hover, .btn:hover { transform: none; box-shadow: none; }
+  .script-card:hover, .formula-card:hover { border-color: var(--line); }
+  .ind-row:hover { border-color: var(--line); }
+  .chip:hover { border-color: var(--line); background: #fff; color: var(--ink-2); }
+  .chip.active:hover { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .page-btn:hover:not(:disabled) { border-color: var(--line); color: var(--ink-2); }
+  .search-go:hover { background: var(--burnt); }
+  .modal-close:hover { background: #f6f5f3; color: var(--muted); }
+  .foot-links a:hover, .section-link:hover { color: var(--ink-2); }
+  .site-nav a:hover { color: #48423e; }
+  .site-nav a.active:hover { color: var(--burnt); }
 }
 @media (max-width: 420px) {
   .brand-name { font-size: 17px; }
