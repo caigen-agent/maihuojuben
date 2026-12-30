@@ -183,7 +183,7 @@
         <form class="finder" id="finder-form" role="search" novalidate>
           <div class="finder-pad">
             <label class="sr-only" for="finder-q">搜剧本</label>
-            <input id="finder-q" name="q" type="search" autocomplete="off" placeholder="想卖什么？写下产品、顾客或场景，比如 保健品、丝袜、AI 课程…" />
+            <input id="finder-q" name="q" type="search" autocomplete="off" placeholder="想卖什么？写下产品、顾客或场景，比如 女装、手机、零食…" />
           </div>
           <div class="finder-tools">
             <label class="finder-select">
@@ -482,7 +482,7 @@
         <div class="toolbar">
           <label class="search">
             <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="5" stroke="currentColor" stroke-width="1.5"/><path d="M11 11l3.5 3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-            <input id="search-input" type="search" placeholder="搜你卖的货，比如 保健品、丝袜、AI 课程" value="${esc(state.q)}" />
+            <input id="search-input" type="search" placeholder="搜你卖的货，比如 女装、手机、零食" value="${esc(state.q)}" />
           </label>
           <label class="sort-box">
             <span>创意</span>
