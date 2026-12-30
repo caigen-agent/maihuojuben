@@ -59,7 +59,9 @@ cd cloudflare && npx wrangler d1 execute maihuojuben --remote --file=migrations/
 
 数据库是 D1 `maihuojuben`，首次部署已跑过 `migrations/0001_init.sql`。注册只接受能收信的邮箱：先过格式和临时邮箱黑名单，再查域名的 MX 记录。
 
-GitHub Pages 的 `docs/` 静态版 <https://caigen-agent.github.io/maihuojuben/> 仍可打开，但它用浏览器 localStorage 模拟账号，收集不到注册数据。要看真实访客请用上面的 Worker 地址。
+手机备用站 <https://caigen-agent.github.io/maihuojuben/> 使用 GitHub Pages 发布 `docs/`。当正式站连接超时时，可直接分享这个链接。账号和复制记录只保存在当前浏览器，和正式站互不相通。首次使用请单独注册，避免复用正式站密码。清除站点数据会清除本地记录。
+
+备用站首页内嵌行业、公式和精选卡片，进入剧本库后才加载紧凑索引 `data.js`，正文按行业加载。列表或正文下载失败时可在原页面重试。只更新备用站时，运行 `node scripts/build-docs.js`，提交源码和生成的 `docs/` 并推送至 `main`，无需部署 Worker。
 
 ## 目录
 

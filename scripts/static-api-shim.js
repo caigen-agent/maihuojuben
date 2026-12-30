@@ -3,13 +3,54 @@
 (function () {
   "use strict";
 
-  const DATA = window.MHJ;
-  if (!DATA) throw new Error("data.js 没有加载");
-
-  const metaById = new Map(DATA.scripts.map((s) => [s.id, s]));
+  window.MHJ_STATIC = true;
+  const home = JSON.parse(document.getElementById("home-catalog").textContent);
+  const version = new URL(document.currentScript.src).search;
   const realFetch = window.fetch ? window.fetch.bind(window) : null;
   const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   const chunkPromises = {};
+  let indexPromise;
+  let metaById;
+
+  function loadFile(src) {
+    return new Promise((resolve, reject) => {
+      const el = document.createElement("script");
+      const timer = setTimeout(() => finish(false), 30000);
+      function finish(ok) {
+        clearTimeout(timer);
+        el.remove();
+        if (ok) resolve();
+        else reject(new Error("网络连接中断，请重试"));
+      }
+      el.src = src + version;
+      el.onload = () => finish(true);
+      el.onerror = () => finish(false);
+      document.head.appendChild(el);
+    });
+  }
+
+  function loadIndex() {
+    if (!indexPromise) {
+      indexPromise = loadFile("data.js").then(() => {
+        const { catalog, rows } = window.MHJ;
+        const industries = new Map(catalog.industries.map((i) => [i.key, i]));
+        const formulas = new Map(catalog.formulas.map((f) => [f.no, f]));
+        const scripts = rows.map(([id, title, industryKey, formulaNo, product]) => {
+          const ind = industries.get(industryKey);
+          const f = formulas.get(formulaNo);
+          return { id, title, industryKey, formulaNo, product, industry: ind.name,
+            industryIndex: ind.index, formula: f.name, duration: f.duration, tagline: f.tagline };
+        });
+        metaById = new Map(scripts.map((s) => [s.id, s]));
+        window.MHJ = null;
+        return { scripts, search: catalog.search };
+      }).catch((err) => {
+        indexPromise = null;
+        throw err;
+      });
+    }
+    return indexPromise;
+  }
 
   function loadBodies(id) {
     const meta = metaById.get(id);
@@ -17,16 +58,18 @@
     if (window.MHJ_BODIES && window.MHJ_BODIES[id]) return Promise.resolve(window.MHJ_BODIES);
     const key = meta.industryKey;
     if (!chunkPromises[key]) {
-      chunkPromises[key] = new Promise((resolve, reject) => {
-        const el = document.createElement("script");
-        el.src = `bodies/${key}.js`;
-        el.onload = () => resolve(window.MHJ_BODIES || {});
-        el.onerror = () => reject(new Error("正文加载失败，刷新重试"));
-        document.head.appendChild(el);
-      });
+      chunkPromises[key] = loadFile(`bodies/${key}.js`)
+        .then(() => window.MHJ_BODIES || {})
+        .catch((err) => {
+          delete chunkPromises[key];
+          throw err;
+        });
     }
     return chunkPromises[key].then((bodies) => {
-      if (!bodies[id]) throw new Error("正文加载失败，刷新重试");
+      if (!bodies[id]) {
+        delete chunkPromises[key];
+        throw new Error("正文加载失败，请重试");
+      }
       return bodies;
     });
   }
@@ -57,7 +100,7 @@
     return list.map((s) => ({ ...s, copies: counts.get(s.id) || 0 }));
   }
   function sessionEmail() {
-    return localStorage.getItem("mhj_session") || "";
+    try { return localStorage.getItem("mhj_session") || ""; } catch { return ""; }
   }
   function currentUser() {
     const email = sessionEmail();
@@ -107,6 +150,13 @@
       throw new Error("网络不可用");
     }
     const method = (init.method || "GET").toUpperCase();
+    if (pathname === "/api/auth/register" || pathname === "/api/auth/login") {
+      try {
+        localStorage.getItem("mhj_session");
+      } catch {
+        return json(400, { error: "当前浏览器禁用了本地存储，请在系统浏览器中打开并允许存储。" });
+      }
+    }
     const user = currentUser();
 
     if (pathname === "/api/auth/register" && method === "POST") {
@@ -157,15 +207,19 @@
     if (pathname === "/api/catalog" && method === "GET") {
       const counts = copyCounts();
       return json(200, {
-        ...DATA.catalog,
-        featured: withCopies(DATA.catalog.featured || [], counts),
+        ...home,
+        featured: withCopies(home.featured || [], counts),
       });
     }
 
     if (!user) return json(401, { error: "请先登录" });
 
+    if (pathname === "/api/me/copies" && !copies().some((row) => row.email === user.email)) {
+      return json(200, { copies: [] });
+    }
+    const { scripts, search } = await loadIndex();
     if (pathname === "/api/scripts" && method === "GET") {
-      return json(200, { scripts: withCopies(DATA.scripts, copyCounts()) });
+      return json(200, { scripts: withCopies(scripts, copyCounts()), search });
     }
 
     const one = pathname.match(/^\/api\/scripts\/([\w-]+)$/);

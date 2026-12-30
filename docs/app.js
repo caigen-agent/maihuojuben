@@ -15,6 +15,9 @@
   };
 
   const PAGE_SIZE = 24;
+  const localDemo = window.MHJ_STATIC === true;
+  const localNote = "备用站 · 账号和复制记录仅保存在当前浏览器，与正式站不互通。";
+  let navigation = 0;
   const view = document.getElementById("view");
   const headActions = document.getElementById("head-actions");
   const modalRoot = document.getElementById("modal-root");
@@ -84,7 +87,7 @@
         <button class="btn btn-ghost btn-sm" data-action="logout" data-head="1">退出</button>`;
     } else {
       headActions.innerHTML = `
-        <button class="btn btn-ghost btn-sm" data-action="login">登录</button>
+        <button class="btn btn-ghost btn-sm" data-action="login">登录<span class="mobile-register-label"> / 注册</span></button>
         <button class="btn btn-primary btn-sm" data-action="register">免费注册</button>`;
     }
   }
@@ -523,7 +526,7 @@
         <form class="finder" id="finder-form" role="search" novalidate>
           <div class="finder-pad">
             <label class="sr-only" for="finder-q">搜剧本</label>
-            <input id="finder-q" name="q" type="search" autocomplete="off" placeholder="想卖什么？写下产品、顾客或场景，比如 女装、手机、零食…" />
+            <input id="finder-q" name="q" type="search" autocomplete="off" placeholder="想卖什么？比如女装、手机、零食" enterkeyhint="search" />
           </div>
           <div class="finder-tools">
             <label class="finder-select">
@@ -543,7 +546,7 @@
             <button class="btn btn-primary finder-go" type="submit">找剧本</button>
           </div>
         </form>
-        <p class="finder-note">免费注册 · 全部剧本都能复制 · 换掉关键词就能拍</p>
+        <p class="finder-note">${localDemo ? localNote : "免费注册 · 全部剧本都能复制 · 换掉关键词就能拍"}</p>
         <div class="hero-stats">
           <span><b>${c.industries.length}</b> 个行业</span>
           <span><b>${c.formulas.length}</b> 个创意公式</span>
@@ -661,21 +664,11 @@
   }
 
   /* ---------- 剧本库 ---------- */
-  async function ensureScripts() {
-    if (state.scripts) return true;
-    try {
-      const data = await api("/api/scripts");
-      state.scripts = data.scripts;
-      return true;
-    } catch (err) {
-      if (err.status === 401) {
-        state.user = null;
-        renderHeader();
-        return false;
-      }
-      toast(err.message);
-      return false;
-    }
+  function renderRetry(message) {
+    view.innerHTML = `<div class="library"><div class="empty" role="alert">
+      <b>${esc(message)}</b>请检查网络连接后再试。
+      <div style="margin-top:20px"><button class="btn btn-primary" data-action="retry">重新加载</button></div>
+    </div></div>`;
   }
 
   /* ---------- 模糊搜索 ---------- */
@@ -730,8 +723,8 @@
 
   function filteredScripts() {
     if (!state.scripts) return [];
-    buildSearchIndex();
     const terms = expandQuery(state.q);
+    if (terms.length) buildSearchIndex();
     const picked = [];
     for (const s of state.scripts) {
       if (state.filter !== "all" && s.industryKey !== state.filter) continue;
@@ -807,10 +800,26 @@
   }
 
   async function renderLibrary() {
-    const ok = await ensureScripts();
-    if (!ok) {
-      renderLocked();
-      return;
+    const current = navigation;
+    if (!state.scripts) {
+      view.innerHTML = `<div class="boot" role="status"><span class="boot-spin" aria-hidden="true"></span>正在打开剧本库…</div>`;
+      try {
+        const data = await api("/api/scripts");
+        if (current !== navigation) return;
+        if (!Array.isArray(data.scripts)) throw new Error("列表加载失败");
+        if (data.search) state.catalog.search = data.search;
+        state.scripts = data.scripts;
+      } catch (err) {
+        if (current !== navigation) return;
+        if (err.status === 401) {
+          state.user = null;
+          renderHeader();
+          renderLocked();
+        } else {
+          renderRetry("剧本库暂时没能打开");
+        }
+        return;
+      }
     }
     if (!state.catalog) return;
     view.innerHTML = `
@@ -958,11 +967,14 @@
   }
 
   async function renderDetail(id) {
+    const current = navigation;
     view.innerHTML = `<div class="detail"><div class="empty" style="margin-top:40px">正在打开剧本…</div></div>`;
     let data;
     try {
       data = await api(`/api/scripts/${encodeURIComponent(id)}`);
+      if (current !== navigation) return;
     } catch (err) {
+      if (current !== navigation) return;
       if (err.status === 401) {
         state.user = null;
         renderHeader();
@@ -971,6 +983,7 @@
         openAuth("login");
         return;
       }
+      if (err.status !== 404) return renderRetry("这条剧本暂时没能打开");
       view.innerHTML = `<div class="detail"><div class="empty"><b>${esc(err.message)}</b><a class="section-link" href="#/scripts">回剧本库</a></div></div>`;
       return;
     }
@@ -1055,12 +1068,15 @@
 
   /* ---------- 账号页 ---------- */
   async function renderAccount() {
+    const current = navigation;
     view.innerHTML = `<div class="account"><div class="empty" style="margin-top:40px">正在加载账号…</div></div>`;
     let copies = [];
     try {
       const data = await api("/api/me/copies");
+      if (current !== navigation) return;
       copies = data.copies;
     } catch (err) {
+      if (current !== navigation) return;
       if (err.status === 401) {
         state.user = null;
         renderHeader();
@@ -1069,6 +1085,7 @@
         openAuth("login");
         return;
       }
+      return renderRetry("账号记录暂时没能打开");
     }
     const u = state.user;
     const joined = new Date(u.createdAt).toLocaleDateString("zh-CN");
@@ -1137,13 +1154,13 @@
         <div class="modal" role="dialog" aria-modal="true" aria-label="登录或注册">
           <button class="modal-close" data-action="close-modal" aria-label="关闭">×</button>
           <h2 class="modal-title">${mode === "register" ? "注册账号" : "欢迎回来"}</h2>
-          <p class="modal-sub">注册免费，注册完就能看全部剧本、复制全文。</p>
+          <p class="modal-sub">${localDemo ? localNote : "注册免费，注册完就能看全部剧本、复制全文。"}</p>
           <div class="auth-tabs">
             <button class="tab ${mode === "login" ? "active" : ""}" data-action="switch-tab" data-tab="login">登录</button>
             <button class="tab ${mode === "register" ? "active" : ""}" data-action="switch-tab" data-tab="register">注册</button>
           </div>
           <div id="auth-body">${authFormHTML(mode)}</div>
-          <p class="auth-foot">请用能收信的常用邮箱注册，密码至少 6 位。</p>
+          <p class="auth-foot">${localDemo ? "首次使用请在此注册，请勿复用正式站密码。" : "请用能收信的常用邮箱注册，密码至少 6 位。"}</p>
         </div>
       </div>`;
     const firstName = modalRoot.querySelector("input");
@@ -1276,6 +1293,7 @@
 
   /* ---------- 路由 ---------- */
   async function route() {
+    navigation++;
     const { path, params } = parseHash();
     setNav(path);
     if (!state.user) {
@@ -1336,7 +1354,9 @@
     }
     const action = actionEl.dataset.action;
 
-    if (action === "login") {
+    if (action === "retry") {
+      route();
+    } else if (action === "login") {
       if (event.target.closest(".empty")) state.pending = location.hash;
       openAuth("login");
     } else if (action === "register") {

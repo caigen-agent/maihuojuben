@@ -1218,7 +1218,9 @@ img, svg { display: block; max-width: 100%; }
   .site-nav a:hover { color: #48423e; }
   .site-nav a.active:hover { color: var(--burnt); }
 }
+.mobile-register-label { display: none; }
 @media (max-width: 420px) {
+  .mobile-register-label { display: inline; }
   .brand-name { font-size: 17px; }
   .seal { width: 34px; height: 34px; font-size: 18px; }
   .head-actions [data-action="register"] { display: none; }

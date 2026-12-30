@@ -10,20 +10,25 @@ const out = path.join(root, "cloudflare", "public");
 fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(out, { recursive: true });
 
-for (const file of ["styles.css", "app.js", "pictos.js", "data.js"]) {
+for (const file of ["styles.css", "app.js", "pictos.js"]) {
   fs.copyFileSync(path.join(docs, file), path.join(out, file));
 }
 fs.cpSync(path.join(docs, "fonts"), path.join(out, "fonts"), { recursive: true });
 
 const html = fs
   .readFileSync(path.join(docs, "index.html"), "utf8")
-  .replace(/\s*<script defer src="data\.js(\?[^"]*)?"><\/script>/, "")
+  .replace(/\s*<script type="application\/json" id="home-catalog">.*?<\/script>/, "")
   .replace(/\s*<script defer src="api-shim\.js(\?[^"]*)?"><\/script>/, "");
 fs.writeFileSync(path.join(out, "index.html"), html);
 
 for (const file of ["admin.html", "admin.css", "admin.js"]) {
   fs.copyFileSync(path.join(root, "public", file), path.join(out, file));
 }
+
+// Worker 保留原有完整索引格式，独立于静态站的紧凑格式。
+const { catalog, meta } = require("./catalog");
+const payload = { catalog, scripts: scripts.map(meta) };
+fs.writeFileSync(path.join(out, "data.js"), `window.MHJ=${JSON.stringify(payload)};\n`);
 
 const bodyDir = path.join(out, "script-bodies");
 fs.mkdirSync(bodyDir, { recursive: true });

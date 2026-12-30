@@ -2,37 +2,16 @@
 // 正文按行业拆成懒加载分片，打开某条剧本时只加载它所在的行业。
 const fs = require("node:fs");
 const path = require("node:path");
-const { industries, formulas, scripts, featured, search } = require("../data/library");
+const { industries, scripts } = require("../data/library");
 
 const root = path.join(__dirname, "..");
 const out = path.join(root, "docs");
 fs.mkdirSync(out, { recursive: true });
 
-const meta = (s) => ({
-  id: s.id,
-  title: s.title,
-  industry: s.industry,
-  industryKey: s.industryKey,
-  industryIndex: s.industryIndex,
-  formula: s.formula,
-  formulaNo: s.formulaNo,
-  duration: s.duration,
-  tagline: s.tagline,
-  product: s.product,
-});
-
-const payload = {
-  catalog: {
-    industries,
-    formulas,
-    total: scripts.length,
-    search,
-    featured: featured.map(meta),
-  },
-  scripts: scripts.map(meta),
-};
-
-fs.writeFileSync(path.join(out, "data.js"), `window.MHJ=${JSON.stringify(payload)};\n`);
+const { catalog } = require("./catalog");
+// 行业、公式、时长和说明均可从目录还原，不随每条剧本重复发送。
+const rows = scripts.map((s) => [s.id, s.title, s.industryKey, s.formulaNo, s.product]);
+fs.writeFileSync(path.join(out, "data.js"), `window.MHJ=${JSON.stringify({ catalog, rows })};\n`);
 
 const bodiesDir = path.join(out, "bodies");
 fs.rmSync(bodiesDir, { recursive: true, force: true });
@@ -58,13 +37,17 @@ fs.cpSync(path.join(root, "public", "fonts"), path.join(out, "fonts"), { recursi
 fs.copyFileSync(path.join(__dirname, "static-api-shim.js"), path.join(out, "api-shim.js"));
 fs.writeFileSync(path.join(out, ".nojekyll"), "");
 
+// 首屏只嵌入公开目录，搜索词和完整列表等进入剧本库后加载。
+const home = { ...catalog, search: undefined };
+const inlineHome = JSON.stringify(home).replace(/</g, "\\u003c");
 const html = fs
   .readFileSync(path.join(root, "public/index.html"), "utf8")
+  .replace("<!-- home-catalog -->", () => `<script type="application/json" id="home-catalog">${inlineHome}</script>`)
   .replace(/href="\/styles\.css(\?[^"]*)?"/, 'href="styles.css$1"')
   .replace(/src="\/pictos\.js(\?[^"]*)?"/, 'src="pictos.js$1"')
   .replace(
     /<script defer src="\/app\.js(\?[^"]*)?"><\/script>/,
-    '<script defer src="data.js$1"></script>\n<script defer src="api-shim.js$1"></script>\n<script defer src="app.js$1"></script>'
+    '<script defer src="api-shim.js$1"></script>\n<script defer src="app.js$1"></script>'
   );
 fs.writeFileSync(path.join(out, "index.html"), html);
 
