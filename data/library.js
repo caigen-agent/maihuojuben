@@ -1,4 +1,4 @@
-// 每行业 600 条剧本，桥段均摊使用。货品 = 行业基础款 + 三轮补充的高频电商款。
+// 每行业 600 条剧本。先还原旧编号，再在重复位置补写，保留原商品及选片。
 const indA = require("./ind-a");
 const indB = require("./ind-b");
 const indC = require("./ind-c");
@@ -8,6 +8,7 @@ const baseProfiles = require("./profiles");
 const profiles = { ...baseProfiles, ...indE.profiles };
 const { formulas } = require("./formulas");
 const { frames } = require("./frames");
+const { revise } = require("./frames/revisions");
 const serviceExclude = new Set(require("./frames-service-exclude"));
 const { groups } = require("./keywords");
 
@@ -44,8 +45,6 @@ function hash(str) {
   }
   return h >>> 0;
 }
-
-const pick = (arr, i) => arr[((i % arr.length) + arr.length) % arr.length];
 
 const fmtTime = (sec) => `${String(Math.floor(sec / 60)).padStart(2, "0")}:${String(sec % 60).padStart(2, "0")}`;
 
@@ -123,6 +122,11 @@ ${table}
 
 const scripts = [];
 const byIndustry = {};
+const featuredIds = new Set([
+  "beauty-590", "pets-500", "digital-209", "drinks-287",
+  "jewelry-098", "restaurant-360", "womenswear-246", "travel-318"
+]);
+const revisions = [];
 
 for (const ind of industries) {
   const pool = newIndustryKeys.has(ind.key) ? serviceFrames : frames;
@@ -144,7 +148,11 @@ for (const ind of industries) {
   });
 
   chosen.sort((a, b) => a.h - b.h);
-  byIndustry[ind.key] = chosen.map(({ frame, p }, n) => buildScript(ind, frame, p, n));
+  byIndustry[ind.key] = revise(ind, chosen, featuredIds, hash).map(({ frame, p, revisedFrom }, n) => {
+    const script = buildScript(ind, frame, p, n);
+    if (revisedFrom) revisions.push({ id: script.id, kept: revisedFrom });
+    return script;
+  });
   scripts.push(...byIndustry[ind.key]);
 }
 
@@ -167,10 +175,7 @@ const formulaMeta = formulas.map(({ no, name, line, duration, tagline }) => ({
 }));
 
 // 首页封面与剧本一一对应，更新选片时同步 public/studio 和首页短标题。
-const featured = [
-  "beauty-590", "pets-500", "digital-209", "drinks-287",
-  "jewelry-098", "restaurant-360", "womenswear-246", "travel-318",
-].map((id) => scriptById.get(id));
+const featured = [...featuredIds].map((id) => scriptById.get(id));
 
 // 搜索用：货品的通俗叫法、行业的同义叫法、同类词组。都只发一份。
 const productKeywords = Object.create(null);
@@ -183,6 +188,7 @@ for (const ind of industries) {
 }
 
 module.exports = {
+  revisions,
   industries: industryMeta,
   formulas: formulaMeta,
   scripts,
