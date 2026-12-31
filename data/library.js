@@ -8,7 +8,7 @@ const baseProfiles = require("./profiles");
 const profiles = { ...baseProfiles, ...indE.profiles };
 const { formulas } = require("./formulas");
 const { frames } = require("./frames");
-const { revise } = require("./frames/revisions");
+const { planner } = require("./plots/assign");
 const serviceExclude = new Set(require("./frames-service-exclude"));
 const { groups } = require("./keywords");
 
@@ -100,7 +100,7 @@ ${table}
 
 【制作与合规卡】
 - 画面与声音还原：主角沿用我上传的形象照，脸型、发型、服装全程一致；配音用我上传的声音样本，口语、语速适中，不用播音腔；${p.n}的特写严格对齐我上传的产品图，包装颜色、文字和形态不自行发挥；配角单独设定外观，不与主角换脸。
-- 平台合规红线：${profile.compliance} 不出现真实品牌、真实人名和编造的价格、销量、效果数字；没有真实数据就删掉对应台词。
+${frame.revised ? "- 实拍核验：所有演示与核对项只作拍摄提示，按真实资料与现场结果呈现，不预设效果。无法证实的删去或标注待确认。涉及客户资料只用脱敏样本，工业设备仅用专业人员提供的实拍素材。\n" : ""}- 平台合规红线：${profile.compliance} 不出现真实品牌、真实人名和编造的价格、销量、效果数字；没有真实数据就删掉对应台词。
 - 必备角标与声明：成片右下角或结尾小字标注“剧情为艺术创作 · 本品为普通商品，效果因人而异，不可替代药物或专业建议”；使用数字人、AI 画面或 AI 配音时，按平台要求添加 AIGC 标识；字幕后期按时间轴烧录，画面不生成字幕。`;
 
   return {
@@ -126,7 +126,7 @@ const featuredIds = new Set([
   "beauty-590", "pets-500", "digital-209", "drinks-287",
   "jewelry-098", "restaurant-360", "womenswear-246", "travel-318"
 ]);
-const revisions = [];
+const plan = planner(featuredIds);
 
 for (const ind of industries) {
   const pool = newIndustryKeys.has(ind.key) ? serviceFrames : frames;
@@ -148,10 +148,9 @@ for (const ind of industries) {
   });
 
   chosen.sort((a, b) => a.h - b.h);
-  byIndustry[ind.key] = revise(ind, chosen, featuredIds, hash).map(({ frame, p, revisedFrom }, n) => {
-    const script = buildScript(ind, frame, p, n);
-    if (revisedFrom) revisions.push({ id: script.id, kept: revisedFrom });
-    return script;
+  byIndustry[ind.key] = chosen.map(({ frame, p }, n) => {
+    const id = ind.key + "-" + String(n + 1).padStart(3, "0");
+    return buildScript(ind, plan.choose(ind, id, p, frame), p, n);
   });
   scripts.push(...byIndustry[ind.key]);
 }
@@ -188,7 +187,8 @@ for (const ind of industries) {
 }
 
 module.exports = {
-  revisions,
+  revisions: plan.records,
+  assignments: plan.assignments,
   industries: industryMeta,
   formulas: formulaMeta,
   scripts,

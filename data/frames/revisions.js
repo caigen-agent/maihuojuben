@@ -144,4 +144,4 @@ function revise(ind, chosen, featuredIds, hash) {
   });
 }
 
-module.exports = { revise };
+module.exports = { revise, alternatives };
