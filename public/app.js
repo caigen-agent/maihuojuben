@@ -651,8 +651,8 @@
             </div>
             <div class="step">
               <div class="step-no">三</div>
-              <h3 class="step-title">整段粘给 AI 视频工具</h3>
-              <p class="step-text">复制全文，粘进任意能生成视频的 AI 工具，附上你的形象照和声音样本，直接出片。</p>
+              <h3 class="step-title">整段粘给Filmme</h3>
+              <p class="step-text">复制全文，在 Filmme 官网 <a href="https://51tokens.com" target="_blank" rel="noopener noreferrer">https://51tokens.com</a> 粘贴剧本，附上你的形象照和声音样本，直接出片。</p>
             </div>
           </div>
         </div>

@@ -305,6 +305,7 @@ img, svg { display: block; max-width: 100%; }
 }
 .step-title { font-size: 18px; line-height: 1.4; font-weight: 750; margin: 0 0 8px; }
 .step-text { font-size: 14px; line-height: 1.75; color: var(--muted); }
+.step-text a { color: var(--burnt); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
 
 /* 公式 */
 .formula-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
