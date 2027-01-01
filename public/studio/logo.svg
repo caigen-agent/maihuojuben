@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <title>卖货剧本</title>
+  <defs>
+    <linearGradient id="bag" x1="0" y1="0" x2=".55" y2="1">
+      <stop stop-color="#ff9826"/>
+      <stop offset=".55" stop-color="#ff701c"/>
+      <stop offset="1" stop-color="#ee4b0b"/>
+    </linearGradient>
+  </defs>
+  <path fill="none" stroke="#ee510d" stroke-width="6" d="M20 23v-6a12 12 0 0 1 24 0v6"/>
+  <path fill="url(#bag)" d="M6 25q.6-6 7-6h38q6.4 0 7 6l2.8 24.3C61.6 56.8 57 62 49 62H15C7 62 2.4 56.8 3.2 49.3Z"/>
+  <path fill="#fff" d="M25 36.4c0-2.5 2.5-3.8 4.6-2.6l14.1 8.1c2.1 1.2 2.1 4 0 5.2l-14.1 8.1c-2.1 1.2-4.6-.1-4.6-2.6Z"/>
+  <g transform="translate(4.5 18.5) rotate(-8)">
+    <rect width="54" height="11" rx="4" fill="#30231e"/>
+    <path fill="#fff4df" d="M10 0h9l6 11h-9zm19 0h9l6 11h-9z"/>
+  </g>
+</svg>
