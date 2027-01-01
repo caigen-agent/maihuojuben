@@ -62,7 +62,7 @@ code {
 .brand { display: flex; align-items: center; gap: 11px; }
 .brand-logo { display: block; flex: none; }
 .brand-text { display: flex; flex-direction: column; line-height: 1.15; }
-.brand-text b { font-size: 19px; font-weight: 750; letter-spacing: -.01em; }
+.brand-name { display: block; width: 100px; height: auto; }
 .brand-text span { margin-top: 3px; font-size: 10.5px; color: var(--muted); }
 
 .ghost-btn {
