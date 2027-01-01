@@ -155,6 +155,11 @@ for (const ind of industries) {
   scripts.push(...byIndustry[ind.key]);
 }
 
+const viral = require("./viral").create(industries,profiles);
+for (const s of viral) byIndustry[s.industryKey].push(s);
+scripts.length = 0;
+for (const ind of industries) scripts.push(...byIndustry[ind.key]);
+
 const scriptById = new Map(scripts.map((s) => [s.id, s]));
 
 const industryMeta = industries.map((ind) => ({

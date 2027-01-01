@@ -1,0 +1,446 @@
+[
+  {
+    "platform": "抖音",
+    "name": "毛巾帝国",
+    "brand": "洁丽雅",
+    "metric": "7 集累计播放超 1 亿",
+    "fact": "家族企业的晚辈经历基层历练后回到总部，与长辈争夺主导权。",
+    "method": "把接班之争缩小成一件难交的差。谁能当面回答顾客，谁接下一班。",
+    "links": [
+      [
+        "36氪 · 家族企业短剧复盘",
+        "https://www.36kr.com/p/2863343178140548"
+      ],
+      [
+        "抖音 · 剧场版第二集",
+        "https://www.douyin.com/video/7345417711830306057"
+      ]
+    ]
+  },
+  {
+    "platform": "快手",
+    "name": "我在大宋开酒吧",
+    "brand": "天猫年货节",
+    "metric": "快手正片播放超 5.7 亿",
+    "fact": "古代店铺里出现现代直播卖货的玩法，古今规则相撞。",
+    "method": "让旧行当的人听不懂现代卖点，逼店家拿出实物说话。",
+    "links": [
+      [
+        "封面新闻 · 快手收官数据",
+        "https://finance.sina.com.cn/jjxw/2024-03-06/doc-inamkuie8623175.shtml"
+      ],
+      [
+        "天猫年货节植入复盘",
+        "https://m.ikanchai.com/article/151722"
+      ]
+    ]
+  },
+  {
+    "platform": "TikTok",
+    "name": "The Guest List",
+    "brand": "Sol de Janeiro",
+    "metric": "TikTok 与 Meta 合计播放超 400 万",
+    "fact": "四位朋友面对事业和感情选择，角色个性与不同香型关联。",
+    "method": "把不同偏好写进出门前的一场争执，同一件东西让人物各自站队。",
+    "links": [
+      [
+        "Channel 4 · 剧情与合作说明",
+        "https://www.channel4.com/press/news/channel-4-commissions-its-first-vertical-drama-series-partnership-sol-de-janeiro"
+      ],
+      [
+        "Design by Évoré · 两平台合计",
+        "https://designbyevore.com/journal/brands-using-vertical-drama"
+      ]
+    ]
+  },
+  {
+    "platform": "视频号",
+    "name": "心动不止一刻",
+    "brand": "韩束",
+    "metric": "微信视频号有一集点赞达 10 万+",
+    "fact": "女主悔婚后误闯另一场假婚礼，关系从意外开始，礼袋成为关心对方的道具。",
+    "method": "用走错场合建立陌生人关系，让对方在一次选择中记住真实需求。",
+    "links": [
+      [
+        "界面新闻 · 韩束官方视频号案例",
+        "https://www.jiemian.com/article/9271039.html"
+      ]
+    ]
+  },
+  {
+    "platform": "小红书",
+    "name": "聚会时门铃响了",
+    "brand": "智能门锁",
+    "metric": "单篇预估互动 8 万+",
+    "fact": "朋友聚会被门铃打断，来客引出门锁查看门外画面的功能，随后回到聚会。",
+    "method": "先用声音打断谈话，再让来客把现场变成使用场景，最后接回被打断的事。",
+    "links": [
+      [
+        "千瓜数据 · 小红书案例分析",
+        "https://www.qian-gua.com/blog/detail/3011.html"
+      ]
+    ],
+    "basis": "千瓜案例描述"
+  },
+  {
+    "platform": "抖音",
+    "name": "夫妻的春节",
+    "brand": "丸美",
+    "metric": "青眼报道整剧播放接近 6 亿",
+    "fact": "春节期间妻子提出离婚，家务分配和职场处境成为矛盾，剧中安排了护肤场景。",
+    "method": "把看不见的家务变成可交接的一次选择，让常年旁观的人亲自接手。",
+    "links": [
+      [
+        "青眼 · 剧情与收官数据",
+        "https://www.iqingyan.cn/Details.aspx?id=64937&type=1"
+      ]
+    ]
+  },
+  {
+    "platform": "快手",
+    "name": "超能坐班族",
+    "brand": "天猫年货节",
+    "metric": "快手正片播放超 4.2 亿",
+    "fact": "部门面临危机，女职员和组员尝试自救。平台为合作安排了互动彩蛋。",
+    "method": "把部门命运压到一次演示上，让最不被看好的人接住现场问题。",
+    "links": [
+      [
+        "封面新闻 · 快手收官数据",
+        "https://finance.sina.com.cn/jjxw/2024-03-06/doc-inamkuie8623175.shtml"
+      ],
+      [
+        "天猫年货节植入复盘",
+        "https://m.ikanchai.com/article/151722"
+      ]
+    ]
+  },
+  {
+    "platform": "TikTok",
+    "name": "Screen Time",
+    "brand": "General Mills",
+    "metric": "合作剧集累计播放超 1.5 亿",
+    "fact": "两对情侣面对网络威胁，手机信息持续推动情节。报道披露品牌合作，未拆分单平台成交。",
+    "method": "借用突然出现的屏幕消息，把危险改成选错东西的悬念，靠现场证据解开。",
+    "links": [
+      [
+        "Los Angeles Times · 故事与播放量",
+        "https://www.latimes.com/entertainment-arts/business/story/2026-05-28/issa-rae-made-tiktoks-biggest-micro-drama-screen-time-heres-how"
+      ],
+      [
+        "Marketing Dive · 商业合作",
+        "https://www.marketingdive.com/news/brands-content-gold-microdramas-will-they-muck-up-moment/819961/"
+      ]
+    ]
+  },
+  {
+    "platform": "小红书",
+    "name": "爱有百道新鲜",
+    "brand": "茶百道",
+    "metric": "系列预估互动 17 万+",
+    "fact": "以饮品店员工为中心串起独立故事，工作场景同时承担产品展示。",
+    "method": "让客人反复出现的理由变成谜底，店员通过一项细节认出对方。",
+    "links": [
+      [
+        "千瓜数据 · 小红书案例分析",
+        "https://www.qian-gua.com/blog/detail/3011.html"
+      ],
+      [
+        "澎湃号 · 同名剧剧情资料",
+        "https://m.thepaper.cn/newsDetail_forward_28027551"
+      ]
+    ]
+  },
+  {
+    "platform": "抖音",
+    "name": "大过年的",
+    "brand": "谷雨",
+    "metric": "报道时全剧播放超 6 亿",
+    "fact": "旧情与家庭聚会交织，护肤套装以探亲年礼的身份出现。",
+    "method": "让一份年礼暴露送礼人一直记得的习惯，亲友的误会在拆礼时解开。",
+    "links": [
+      [
+        "澎湃号 · 年礼植入案例",
+        "https://www.thepaper.cn/newsDetail_forward_26524096"
+      ]
+    ]
+  },
+  {
+    "platform": "快手",
+    "name": "我和女儿坐同桌",
+    "brand": "百多邦",
+    "metric": "正片播放 7 亿，植入集 2.58 亿",
+    "fact": "母女关系放进校园场景，品牌借家庭、社交和户外事件出现。",
+    "method": "让长辈坐到学习者的位置，由晚辈带着重新体验一个被忽略的困难。",
+    "links": [
+      [
+        "金投赏 · 获奖案例数据",
+        "https://winner.roifestival.com/cn/winners/detail/a8709ljf?year=2024"
+      ]
+    ]
+  },
+  {
+    "platform": "小红书",
+    "name": "喜事千金",
+    "brand": "C咖",
+    "metric": "系列预估互动 20 万+",
+    "fact": "女主被养父母抛弃后，意外得知自己的身世。品牌与达人合作定制该系列。",
+    "method": "把身世转折改成资格反转，用主角熟悉的一处细节揭开她与现场的关联。",
+    "links": [
+      [
+        "千瓜数据 · 小红书案例分析",
+        "https://www.qian-gua.com/blog/detail/3011.html"
+      ],
+      [
+        "鞭牛士 · 同名剧剧情资料",
+        "https://www.bianews.com/news/flash?id=180690"
+      ]
+    ]
+  },
+  {
+    "platform": "快手",
+    "name": "鸳鸯断",
+    "brand": "天猫年货节",
+    "metric": "快手正片播放超 3.8 亿",
+    "fact": "女主同时有歌女和杀手两重身份，身份反差制造悬念。",
+    "method": "保留台前台后的双面身份，把第二身份改成行家，让选品标准出乎意料。",
+    "links": [
+      [
+        "封面新闻 · 快手收官数据",
+        "https://finance.sina.com.cn/jjxw/2024-03-06/doc-inamkuie8623175.shtml"
+      ],
+      [
+        "天猫年货节植入复盘",
+        "https://m.ikanchai.com/article/151722"
+      ]
+    ]
+  },
+  {
+    "platform": "小红书",
+    "name": "雪王穿越系列",
+    "brand": "蜜雪冰城",
+    "metric": "4 篇笔记预估互动合计超 3 万",
+    "fact": "品牌角色变换多种身份，在平息怒火的情节中送出柠檬水，也借剧情推出新品。",
+    "method": "让同一个人不断换工种救场，最终用恰当的一次服务结束混乱。",
+    "links": [
+      [
+        "千瓜数据 · 小红书案例分析",
+        "https://www.qian-gua.com/blog/detail/3011.html"
+      ]
+    ],
+    "basis": "千瓜系列案例"
+  },
+  {
+    "platform": "快手",
+    "name": "意想不到的人生",
+    "brand": "上汽大众",
+    "metric": "3 集合计播放超 6000 万",
+    "fact": "精英角色的出行场面穿插车型空间展示。",
+    "method": "让习惯指挥的人坐进普通乘客的位置，带进真实行李或日程再作决定。",
+    "links": [
+      [
+        "品牌合作案例报道",
+        "https://www.sohu.com/a/752293282_570245"
+      ]
+    ]
+  },
+  {
+    "platform": "抖音",
+    "name": "换身后轮到老板受累",
+    "brand": "京东超市",
+    "metric": "单条点赞 8.1万",
+    "fact": "互换身体后，原本强势的一方亲自承担另一方的辛苦。",
+    "method": "调换发号施令与干活的位置，让体验代替争论。",
+    "links": [
+      [
+        "姜十七 · 抖音原视频",
+        "https://www.douyin.com/video/7570251976756317455"
+      ],
+      [
+        "抖音 · 关联视频索引",
+        "https://www.douyin.com/shipin/7264193780381894667"
+      ]
+    ],
+    "basis": "姜十七 · 作品标题与商品话题",
+    "duration": "08:17"
+  },
+  {
+    "platform": "抖音",
+    "name": "前任认错了孩子",
+    "brand": "悦瞳磁吸假睫毛",
+    "metric": "单条点赞 94.5万",
+    "fact": "旧爱看到孩子后误判彼此的关系。",
+    "method": "让一件物品被认错主人，使用习惯成为澄清关系的关键。",
+    "links": [
+      [
+        "姜十七 · 抖音原视频",
+        "https://www.douyin.com/video/7250013706061499705"
+      ],
+      [
+        "抖音 · 关联视频索引",
+        "https://www.douyin.com/shipin/7264193780381894667"
+      ]
+    ],
+    "basis": "姜十七 · 作品标题与商品话题",
+    "duration": "04:30"
+  },
+  {
+    "platform": "抖音",
+    "name": "饭局上被冒犯的贵客",
+    "brand": "韩束红蛮腰",
+    "metric": "单条点赞 33.3万",
+    "fact": "被亲戚轻视的人，正是他们费心想结识的客人。",
+    "method": "把不受待见的来客和无法等到的贵宾写成同一人，靠小事试出诚意。",
+    "links": [
+      [
+        "姜十七 · 抖音原视频",
+        "https://www.douyin.com/video/7395903696384658739"
+      ],
+      [
+        "抖音 · 关联视频索引",
+        "https://www.douyin.com/shipin/7264193780381894667"
+      ]
+    ],
+    "basis": "姜十七 · 作品标题与商品话题",
+    "duration": "05:11"
+  },
+  {
+    "platform": "抖音",
+    "name": "被嫌弃的拜年礼",
+    "brand": "赫莲娜黑绷带",
+    "metric": "单条点赞 17.8万",
+    "fact": "低调拜年的一家遭到嘲讽，一份不起眼的礼物暗藏价值。",
+    "method": "让包装先输一局，拆开后再用收礼人的日常需求重新衡量。",
+    "links": [
+      [
+        "姜十七 · 抖音原视频",
+        "https://www.douyin.com/video/7454223375620132147"
+      ],
+      [
+        "抖音 · 关联视频索引",
+        "https://www.douyin.com/shipin/7264193780381894667"
+      ]
+    ],
+    "basis": "姜十七 · 作品标题与商品话题",
+    "duration": "07:02"
+  },
+  {
+    "platform": "抖音",
+    "name": "穿成豪门里的糊涂人",
+    "brand": "C咖洗面奶",
+    "metric": "单条点赞 45.3万",
+    "fact": "主角穿入豪门，被当成不懂事的人，却得到意外的支持。",
+    "method": "让外行来到一套陌生规矩里，最简单的追问反而得到内行支持。",
+    "links": [
+      [
+        "姜十七 · 抖音原视频",
+        "https://www.douyin.com/video/7376894085929422130"
+      ],
+      [
+        "抖音 · 关联视频索引",
+        "https://www.douyin.com/shipin/7264193780381894667"
+      ]
+    ],
+    "basis": "姜十七 · 作品标题与商品话题",
+    "duration": "05:44"
+  },
+  {
+    "platform": "抖音",
+    "name": "裁员裁到了关键岗位",
+    "brand": "韩束红蛮腰",
+    "metric": "单条点赞 32.1万",
+    "fact": "管理者因学历看轻员工，裁员却牵动核心业务。",
+    "method": "让一项被取消的工作突然有了用处，用现场试验解释它为什么存在。",
+    "links": [
+      [
+        "姜十七 · 抖音原视频",
+        "https://www.douyin.com/video/7425583608817143074"
+      ],
+      [
+        "抖音 · 关联视频索引",
+        "https://www.douyin.com/shipin/7367542235996588041"
+      ]
+    ],
+    "basis": "姜十七 · 作品标题与商品话题",
+    "duration": "06:12"
+  },
+  {
+    "platform": "抖音",
+    "name": "感情失信后留下的证据",
+    "brand": "麦吉丽雪白瓶",
+    "metric": "单条点赞 132.7万",
+    "fact": "感情遭遇背叛，主角从情绪对抗转向收集证据。",
+    "method": "把争吵移到一次交付中，用留存的记录解决双方记忆冲突。",
+    "links": [
+      [
+        "姜十七 · 抖音原视频",
+        "https://www.douyin.com/video/7493430320746794252"
+      ],
+      [
+        "抖音 · 关联视频索引",
+        "https://www.douyin.com/shipin/7268392021562443836"
+      ]
+    ],
+    "basis": "姜十七 · 作品标题与商品话题",
+    "duration": "07:05"
+  },
+  {
+    "platform": "抖音",
+    "name": "离开偏心的家",
+    "brand": "赫莲娜黑绷带",
+    "metric": "单条点赞 35.6万",
+    "fact": "家人偏袒养女，主角决定离开并重新选择归属。",
+    "method": "把争宠改写成谁有权决定购买，用一次自主选择重建边界。",
+    "links": [
+      [
+        "姜十七 · 抖音原视频",
+        "https://www.douyin.com/video/7452957107801869580"
+      ],
+      [
+        "抖音 · 关联视频索引",
+        "https://www.douyin.com/shipin/7309929834069723162"
+      ]
+    ],
+    "basis": "姜十七 · 作品标题与商品话题",
+    "duration": "06:55"
+  },
+  {
+    "platform": "抖音",
+    "name": "相亲时假装破产",
+    "brand": "赫莲娜黑绷带",
+    "metric": "单条点赞 41.5万",
+    "fact": "为应付找上门的相亲对象，主角假装破产，意外遇到新缘分。",
+    "method": "隐藏预算，观察对方愿不愿意先听需求，再揭开真正的来意。",
+    "links": [
+      [
+        "姜十七 · 抖音原视频",
+        "https://www.douyin.com/video/7324919500581686566"
+      ],
+      [
+        "抖音 · 关联视频索引",
+        "https://www.douyin.com/shipin/7309929834069723162"
+      ]
+    ],
+    "basis": "姜十七 · 作品标题与商品话题",
+    "duration": "04:31"
+  },
+  {
+    "platform": "抖音",
+    "name": "婆婆的反向教学",
+    "brand": "丸美小金针",
+    "metric": "单条点赞 92.8万",
+    "fact": "亲戚怂恿婆婆刁难儿媳，儿媳接过教学任务，场面倒转。",
+    "method": "怂恿者临时变成示范对象，旁观的人重新决定该听谁的。",
+    "links": [
+      [
+        "姜十七 · 抖音原视频",
+        "https://www.douyin.com/video/7332799854323813683"
+      ],
+      [
+        "抖音 · 关联视频索引",
+        "https://www.douyin.com/shipin/7309929834069723162"
+      ]
+    ],
+    "basis": "姜十七 · 作品标题与商品话题",
+    "duration": "05:11"
+  }
+]

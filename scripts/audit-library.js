@@ -51,8 +51,21 @@ assert.equal(replaced.size, revisions.length);
 assert(featured.every(s => s && !replaced.has(s.id)));
 assert.equal(spotlights.size, Object.keys(byIndustry).length);
 for (const id of spotlights.keys()) assert.equal(spotlights.get(id).name, scriptById.get(id).frame);
+const viral = scripts.filter(s=>s.source);
+assert.equal(viral.length,500);
+assert.equal(new Set(viral.map(s=>s.product)).size,500);
+assert.equal(new Set(viral.map(s=>s.industryKey)).size,35);
+assert.equal(new Set(viral.map(s=>s.source.platform)).size,5);
+const cases = new Set(viral.map(s=>s.source.name));
+assert.equal(cases.size,25);
+for (const name of cases) assert.equal(viral.filter(s=>s.source.name===name).length,20,name);
+for (const {id,source,body} of viral) {
+  assert(/^viral-\d{3}$/.test(id) && body.includes(source.name) && source.metric && source.fact && source.method,id);
+  assert(source.links.length && source.links.every(([label,url])=> label && new URL(url).protocol==="https:"),id);
+}
+const previousById = new Map((previous?.rows || []).map(row => [row[0],row]));
 if (base) {
-  assert.equal(previous.rows.length, scripts.length);
+  assert.equal(previous.rows.filter(r=>!r[5]).length, scripts.filter(s=>!s.source).length);
   assert.deepEqual(previous.catalog.featured, compact.catalog.featured);
 }
 const metrics = () => ({title:new Set(), body:new Set(), storyboard:new Set(), dialogue:new Set(), industryFirst:new Set(), industryShots:new Set()});
@@ -91,11 +104,12 @@ for (const [key, list] of Object.entries(byIndustry)) {
   const cloud = JSON.parse(read("cloudflare/public/script-bodies/" + key + ".json"));
   assert.deepEqual(Object.keys(pages), list.map(s => s.id));
   assert.deepEqual(Object.keys(cloud), Object.keys(pages));
-  assert.equal(list.length, 600);
+  assert.equal(list.filter(s => !s.source).length, 600);
 
   for (const s of list) {
     const { id, title, body, product, formulaNo } = s;
-    const row = [id, title, key, formulaNo, product];
+    const row = [id, title, key, formulaNo, product, ...(s.source ? [s.source] : [])];
+    assert.deepEqual(worker.scripts[i].source, s.source);
     assert.deepEqual(compact.rows[i], row);
     assert.equal(worker.scripts[i].id, id);
     assert.equal(worker.scripts[i].title, title);
@@ -105,11 +119,11 @@ for (const [key, list] of Object.entries(byIndustry)) {
     assert.equal(cloud[id], body);
     industryFrames.add(key + "/" + s.frame);
     check(current, key, title, body, s);
-    if (base) {
-      const prev = previous.rows[i];
+    if (base && !s.source) {
+      const prev = previousById.get(id);
       assert(prev[0] === id && prev[2] === key && prev[4] === product, id);
       check(old, key, prev[1], original[id]);
-      if (!replaced.has(id)) {
+      if (original[id] === body || !replaced.has(id)) {
         assert.deepEqual(prev, row);
         assert.equal(original[id], body);
         same++;
@@ -125,7 +139,7 @@ for (const [key, list] of Object.entries(byIndustry)) {
     i++;
   }
 }
-const surplus = m => Object.fromEntries(Object.entries(m).map(([k,v]) => [k, scripts.length-v.size]));
+const surplus = m => Object.fromEntries(Object.entries(m).map(([k,v]) => [k, (m===old ? old.body.size : scripts.length)-v.size]));
 const stats = { scripts:i, industries:Object.keys(byIndustry).length, revised:revisions.length, unchanged:base && same,
   independent:originals.size, pairedPlots:pairs.map(s=>s.size), newFrames:new Set(revisions.map(r => scriptById.get(r.id).frame)).size,
   repeatedIndustryFrames:scripts.length-industryFrames.size, before:base && surplus(old), after:surplus(current) };

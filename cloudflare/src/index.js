@@ -201,6 +201,7 @@ function scriptMeta(s, copies) {
     formulaNo: s.formulaNo,
     duration: s.duration,
     tagline: s.tagline,
+    source: s.source,
     product: s.product,
     copies: copies || 0,
   };

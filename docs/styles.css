@@ -1165,3 +1165,41 @@ html { scroll-padding-top: 20px; }
   .hero-copy p { font-size: 11px; }
   .ind-row { padding: 10px 7px; }
 }
+
+/* 爆款剧本 */
+.case-filter, .networks, .case-links { display:flex; align-items:center; flex-wrap:wrap; gap:10px; }
+.case-filter { justify-content:space-between; margin:0 0 16px; }
+.networks { gap:6px; }
+.networks button { font:inherit; font-size:14px; padding:7px 13px; border-radius:10px; color:var(--ink-2); }
+.networks button:hover, .networks button[aria-pressed=true] { color:var(--burnt); background:var(--paper); font-weight:700; }
+.case-filter label { display:flex; align-items:center; gap:9px; max-width:100%; min-width:0; font-size:13px; color:var(--muted); white-space:nowrap; }
+.case-filter select { font:inherit; color:var(--ink); border:1px solid var(--line); border-radius:9px; padding:7px 10px; background:#fff; max-width:245px; min-width:0; }
+.case-note { font-size:13px; max-width:750px; margin-top:10px; color:var(--muted); line-height:1.85; }
+.case-note summary { color:var(--action); cursor:pointer; width:fit-content; }
+.case-info { margin-top:20px; padding:18px 20px; border-radius:15px; background:#fff7ec; font-size:14px; color:var(--ink-2); line-height:1.8; }
+.case-info b { color:var(--burnt); font-size:16px; }
+.case-info p { margin:6px 0; }
+.case-info strong { margin-right:5px; color:var(--ink); }
+.case-info small { color:var(--muted); font-size:12px; }
+.case-links { margin-top:12px; gap:6px 18px; font-size:13px; font-weight:650; color:var(--action); }
+.case-links a:hover { text-decoration:underline; }
+@media (max-width:600px) {
+  .case-filter { gap:13px; }
+  .networks { width:100%; gap:3px; justify-content:space-between; }
+  .networks button { font-size:13px; padding:7px 4px; }
+  .case-filter label { width:100%; }
+  .case-filter select { flex:1; max-width:none; }
+  .case-info { padding:15px; }
+}
+
+.library .script-card { container-type:inline-size; }
+@container (max-width: 400px) {
+  .library .sc-art { width:62px; bottom:5px; right:82px; opacity:.72; }
+  .library .sc-poster { min-height:205px; }
+  .library .sc-title { margin-top:10px; font-size:clamp(16px,6.8cqw,21px); }
+}
+@container (max-width: 235px) {
+  .library .sc-art { display:none; }
+  .library .sc-ind { gap:2px; }
+  .library .sc-pic { display:none; }
+}

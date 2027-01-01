@@ -10,7 +10,7 @@ fs.mkdirSync(out, { recursive: true });
 
 const { catalog } = require("./catalog");
 // 行业、公式、时长和说明均可从目录还原，不随每条剧本重复发送。
-const rows = scripts.map((s) => [s.id, s.title, s.industryKey, s.formulaNo, s.product]);
+const rows = scripts.map((s) => [s.id, s.title, s.industryKey, s.formulaNo, s.product, ...(s.source ? [s.source] : [])]);
 fs.writeFileSync(path.join(out, "data.js"), `window.MHJ=${JSON.stringify({ catalog, rows })};\n`);
 
 const bodiesDir = path.join(out, "bodies");

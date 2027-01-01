@@ -5,6 +5,9 @@
     user: null,
     catalog: null,
     scripts: null,
+    viral: false,
+    platform: "all",
+    reference: "all",
     filter: "all",
     formula: "all",
     q: "",
@@ -102,7 +105,7 @@
   }
 
   function setNav(path) {
-    const active = path === "scripts" || path.startsWith("s/") ? "scripts" : path;
+    const active = path.startsWith("s/viral-") ? "viral" : path === "scripts" || path.startsWith("s/") ? "scripts" : path;
     document.querySelectorAll("[data-nav]").forEach((a) => {
       const selected = a.dataset.nav === active;
       a.classList.toggle("active", selected);
@@ -472,7 +475,7 @@
       <a class="script-card" href="#/s/${esc(s.id)}">
         <div class="sc-poster">
           <div class="sc-top">
-            <span class="sc-no">NO. ${esc(no)}</span>
+            <span class="sc-no">${s.source ? "爆款改编 · "+esc(s.source.platform) : "NO. "+esc(no)}</span>
             <span class="sc-ind">${picHTML(s)}<span>${esc(s.industry)}</span></span>
           </div>
           <h3 class="sc-title">${esc(s.title)}</h3>
@@ -481,7 +484,7 @@
           <span class="sc-time">${esc(s.duration)}</span>
         </div>
         <div class="sc-info">
-          <p class="sc-tag">${esc(s.tagline)}</p>
+          <p class="sc-tag">${s.source ? esc(s.product)+" · "+esc(s.source.name) : esc(s.tagline)}</p>
           <div class="sc-meta">
             <span class="sc-formula">${esc(s.formula)}</span>
             <span class="sc-refs" title="被复制的次数">引用 ${fmtNum(s.copies || 0)}</span>
@@ -694,7 +697,7 @@
   function renderLocked() {
     view.innerHTML = `
       <div class="page-head">
-        <h1 class="page-title">剧本库</h1>
+        <h1 class="page-title">${state.viral?"爆款剧本":"剧本库"}</h1>
         <p class="page-sub">登录后查看并复制全部剧本。</p>
       </div>
       <div class="library">
@@ -730,7 +733,7 @@
       const alias = (aliases[s.industryKey] || []).join(" ");
       s.prod = norm(`${s.product} ${names}`);
       s.alias = norm(`${s.industry} ${alias}`);
-      s.hay = norm([s.title, s.formula, s.tagline, names, alias].join(" "));
+      s.hay = norm([s.title, s.formula, s.tagline, names, alias, s.source?.platform, s.source?.name, s.source?.brand, s.source?.method, s.source ? "爆款剧本 爆款改编" : ""].join(" "));
     }
   }
 
@@ -770,6 +773,9 @@
     if (terms.length) buildSearchIndex();
     const picked = [];
     for (const s of state.scripts) {
+      if (state.viral && (!s.source ||
+          (state.platform !== "all" && s.source.platform !== state.platform) ||
+          (state.reference !== "all" && s.source.name !== state.reference))) continue;
       if (state.filter !== "all" && s.industryKey !== state.filter) continue;
       if (state.formula !== "all" && s.formulaNo !== state.formula) continue;
       if (!terms.length) {
@@ -783,6 +789,14 @@
       picked.sort((a, b) => b.score - a.score || (b.s.copies || 0) - (a.s.copies || 0));
     } else if (state.sort === "hot") {
       picked.sort((a, b) => (b.s.copies || 0) - (a.s.copies || 0));
+    }
+    if (!terms.length && state.sort === "default" && (state.viral || state.filter !== "all")) {
+      picked.sort((a,b) => {
+        if (!a.s.source || !b.s.source) return Number(!!b.s.source) - Number(!!a.s.source);
+        // 不同来源交错展示，避免一页连续呈现同一个故事。
+        const position = s => (Number(s.id.slice(6)) - 1) % 20;
+        return position(a.s) - position(b.s) || a.s.id.localeCompare(b.s.id);
+      });
     }
     return picked.map((x) => x.s);
   }
@@ -821,8 +835,17 @@
     const list = filteredScripts();
     const pages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
     if (state.page > pages) state.page = pages;
+    if (state.viral) {
+      const query = new URLSearchParams();
+      for (const [key, val] of Object.entries({platform:state.platform, ref:state.reference, ind:state.filter,
+          f:state.formula, q:state.q, page:state.page, sort:state.sort})) {
+        if (val && (key==="q" || (val !== "all" && val !== "default" && val !== 1))) query.set(key,val);
+      }
+      const url = "#/viral" + (query.size ? "?"+query : "");
+      if (url !== location.hash) history.replaceState(null, "", url);
+    }
     const slice = list.slice((state.page - 1) * PAGE_SIZE, state.page * PAGE_SIZE);
-    note.textContent = isNarrowed() ? `找到 ${fmtNum(list.length)} 条` : "";
+    note.textContent = state.viral || isNarrowed() ? `找到 ${fmtNum(list.length)} 条` : "";
     grid.innerHTML = slice.length
       ? `<div class="cards">${slice.map(cardHTML).join("")}</div>`
       : `<div class="empty"><b>没有找到这样的剧本</b>换个说法试试：写产品名、行业，或者买你货的是谁。同类的货也能搜出来。</div>`;
@@ -832,9 +855,12 @@
 
   function chipsHTML() {
     const c = state.catalog;
+    const available = state.viral ? new Set(state.scripts.filter(s => s.source &&
+      (state.platform === "all" || state.platform === s.source.platform) &&
+      (state.reference === "all" || state.reference === s.source.name)).map(s=>s.industryKey)) : null;
     return `
       <button class="chip ${state.filter === "all" ? "active" : ""}" data-action="filter" data-key="all">全部</button>
-      ${c.industries
+      ${c.industries.filter(ind=>!available || available.has(ind.key) || state.filter===ind.key)
         .map(
           (ind) =>
             `<button class="chip ${state.filter === ind.key ? "active" : ""}" data-action="filter" data-key="${esc(ind.key)}">${esc(ind.name)}</button>`
@@ -852,6 +878,33 @@
     if (tab.left < box.left || tab.right > box.right) {
       chips.scrollLeft += tab.left - box.left - (box.width - tab.width) / 2;
     }
+  }
+
+  function sourceControls() {
+    const cases = new Map();
+    for (const {source} of state.scripts) if (source) cases.set(source.name, source);
+    const sources = [...cases.values()].filter(x=> state.platform === "all" || x.platform === state.platform);
+    return `<div class="case-filter">
+      <div class="networks" aria-label="按案例平台筛选">
+        ${["all","抖音","快手","TikTok","视频号","小红书"].map(net=>
+          `<button type="button" data-network="${net}" aria-pressed="${state.platform===net}">${net==="all"?"全部平台":net}</button>`).join("")}
+      </div>
+      <label>参考案例 <select id="case-select"><option value="all">全部案例</option>
+        ${sources.map(x=>`<option value="${esc(x.name)}" ${x.name===state.reference?"selected":""}>${esc(x.name)} · ${esc(x.brand)}</option>`).join("")}
+      </select></label>
+    </div>`;
+  }
+
+  function sourceCard(x) {
+    return `<section class="case-info">
+      <div><b>${esc(x.platform)} · ${esc(x.name)}</b> ${x.basis?"<small>编辑拟题</small>":""}</div>
+      <p>${esc(x.brand)} · ${esc(x.metric)}${x.duration ? " · 原视频 "+esc(x.duration) : ""}</p>
+      <p><strong>原作线索</strong> ${esc(x.fact)}</p>
+      <p><strong>改编方法</strong> ${esc(x.method)}</p>
+      <small>${esc(x.basis || "公开报道与案例资料")}。热度按来源披露口径记录，与本站改编稿的播放和销量无关。</small>
+      <div class="case-links">${x.links.map(([label,url])=>`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)} ↗</a>`).join("")}
+      <a href="#/viral?ref=${encodeURIComponent(x.name)}">同案例改编 →</a></div>
+    </section>`;
   }
 
   async function renderLibrary() {
@@ -879,21 +932,23 @@
     if (!state.catalog) return;
     view.innerHTML = `
       <div class="page-head">
-        <h1 class="page-title">剧本库</h1>
-        <p class="page-sub">覆盖零售和服务全行业的卖货剧本，复制后把关键词换成你的真实信息就能开拍。</p>
+        <h1 class="page-title">${state.viral?"爆款剧本":"剧本库"}</h1>
+        <p class="page-sub">${state.viral ? "从品牌短剧和剧情带货视频中拆解创意，再写成不同行业可拍的分镜。详情可查原作、热度和改编方法。" : "覆盖零售和服务全行业的卖货剧本，复制后把关键词换成你的真实信息就能开拍。"}</p>
+        ${state.viral ? `<details class="case-note"><summary>收录标准与数据口径</summary>首批参考 25 个案例，每个衍生 20 条，共 500 条。入选依据为公开播放量达百万，或点赞、预估互动达一万。包括品牌定制、冠名、植入和商品话题短片。平台指案例发布渠道，部分热度为系列或跨平台合计。数据以链接中披露的历史值为准，不代表成交量。依据公开剧情、标题与报道拆解，台词与镜头为新写。</details>` : ""}
       </div>
       <div class="library">
+        ${state.viral ? sourceControls() : ""}
         <div class="toolbar">
           <div class="search">
             <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="5" stroke="currentColor" stroke-width="1.5"/><path d="M11 11l3.5 3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-            <input id="search-input" type="search" aria-label="搜索剧本" enterkeyhint="search" placeholder="搜你卖的货，比如 女装、手机、零食" value="${esc(state.q)}" />
+            <input id="search-input" type="search" aria-label="搜索剧本" enterkeyhint="search" placeholder="${state.viral ? "搜商品、参考剧名或品牌" : "搜你卖的货，比如 女装、手机、零食"}" value="${esc(state.q)}" />
             <button class="search-go" type="button" id="search-go">搜索</button>
           </div>
           <label class="sort-box">
             <span>创意</span>
             <select id="formula-select">
               <option value="all" ${state.formula === "all" ? "selected" : ""}>全部创意</option>
-              ${(state.catalog.formulas || [])
+              ${(state.catalog.formulas || []).filter(f=>!state.viral || state.scripts.some(s=>s.source && s.formulaNo===f.no))
                 .map(
                   (f) =>
                     `<option value="${esc(f.no)}" ${state.formula === f.no ? "selected" : ""}>${esc(f.name)}</option>`
@@ -915,6 +970,19 @@
         <div class="pager-wrap" id="pager-wrap"></div>
       </div>`;
 
+    if (state.viral) {
+      view.querySelectorAll("[data-network]").forEach(button=>button.addEventListener("click",()=>{
+        state.platform=button.dataset.network;
+        state.reference="all";
+        state.filter="all";
+        state.page=1;
+        renderLibrary();
+      }));
+      document.getElementById("case-select").addEventListener("change",event=>{
+        state.reference=event.target.value;
+        setIndustry("all");
+      });
+    }
     const input = document.getElementById("search-input");
     input.addEventListener("input", () => {
       state.q = input.value;
@@ -1051,7 +1119,7 @@
     view.innerHTML = `
       <div class="detail">
         <div class="crumbs">
-          <a href="#/scripts">剧本库</a><span>/</span>
+          <a href="${s.source?"#/viral":"#/scripts"}">${s.source?"爆款剧本":"剧本库"}</a><span>/</span>
           <a href="#/scripts?ind=${esc(s.industryKey)}">${esc(s.industry)}</a><span>/</span>
           <span style="color:var(--ink-2)">NO. ${esc(no)}</span>
         </div>
@@ -1065,7 +1133,7 @@
               <span>产品示例 <b>${esc(s.product)}</b></span>
               <span>引用 <b id="detail-copies">${fmtNum(s.copies || 0)}</b> 次</span>
             </div>
-            <p class="sheet-tag">${esc(s.tagline)}</p>
+            ${s.source ? sourceCard(s.source) : `<p class="sheet-tag">${esc(s.tagline)}</p>`}
             <div class="sheet-body">${renderBody(data.body)}</div>
           </article>
           <aside class="aside">
@@ -1366,6 +1434,7 @@
     navigation++;
     const { path, params } = parseHash();
     const section = params.get("section");
+    state.viral = path === "viral" || path.startsWith("s/viral-");
     setNav(path || section || "home");
     if (!state.user) {
       document.body.classList.remove("is-detail");
@@ -1391,9 +1460,9 @@
       renderAccount();
       return;
     }
-    if (path === "scripts") {
+    if (path === "scripts" || path === "viral") {
       if (!state.user) {
-        state.pending = "#/scripts" + (location.hash.includes("?") ? location.hash.slice(location.hash.indexOf("?")) : "");
+        state.pending = location.hash;
         renderLocked();
         openAuth("login");
         return;
@@ -1401,7 +1470,10 @@
       state.filter = params.get("ind") || "all";
       state.formula = params.get("f") || "all";
       state.q = params.get("q") || "";
-      state.page = 1;
+      state.platform = params.get("platform") || "all";
+      state.reference = params.get("ref") || "all";
+      state.sort = params.get("sort")==="hot" ? "hot" : "default";
+      state.page = Math.max(1, parseInt(params.get("page"),10) || 1);
       renderLibrary();
       return;
     }

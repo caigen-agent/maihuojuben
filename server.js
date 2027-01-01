@@ -352,6 +352,7 @@ function meta(s) {
     formulaNo: s.formulaNo,
     duration: s.duration,
     tagline: s.tagline,
+    source: s.source,
     product: s.product,
   };
 }

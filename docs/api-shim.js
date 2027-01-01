@@ -35,10 +35,10 @@
         const { catalog, rows } = window.MHJ;
         const industries = new Map(catalog.industries.map((i) => [i.key, i]));
         const formulas = new Map(catalog.formulas.map((f) => [f.no, f]));
-        const scripts = rows.map(([id, title, industryKey, formulaNo, product]) => {
+        const scripts = rows.map(([id, title, industryKey, formulaNo, product, source]) => {
           const ind = industries.get(industryKey);
           const f = formulas.get(formulaNo);
-          return { id, title, industryKey, formulaNo, product, industry: ind.name,
+          return { id, title, industryKey, formulaNo, product, source, industry: ind.name,
             industryIndex: ind.index, formula: f.name, duration: f.duration, tagline: f.tagline };
         });
         metaById = new Map(scripts.map((s) => [s.id, s]));

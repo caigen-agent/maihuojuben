@@ -5,7 +5,7 @@ function meta(s) {
   const { id, title, industry, industryKey, industryIndex, formula, formulaNo,
     duration, tagline, product } = s;
   return { id, title, industry, industryKey, industryIndex, formula, formulaNo,
-    duration, tagline, product };
+    duration, tagline, product, source: s.source };
 }
 
 const catalog = {
